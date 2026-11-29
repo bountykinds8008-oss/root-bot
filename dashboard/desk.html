@@ -294,6 +294,43 @@ addEventListener("unhandledrejection",function(e){bar("⚠ エラー："+String(
   .a2hs img{width:46px;height:46px;border-radius:11px;flex-shrink:0}
   .a2hs b{color:#fff} .a2hs .x{margin-left:auto;background:none;border:none;color:var(--mute);font-size:20px;padding:0 4px}
   .a2hs .sh{display:inline-block;border:1px solid var(--mute);border-radius:4px;padding:0 4px;font-size:11px}
+  /* v3.2：いまの判断（ひと目で「なぜ待っているか」「買いまであと何%か」） */
+  .tile .g{font-size:9px;margin-top:2px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tile .g b{color:var(--text);font-weight:700} .tile .g.near b{color:var(--gold)} .tile .g.hold b{color:var(--up)}
+  .now{grid-column:1/-1;padding:10px 12px 9px;font:12px/1.5 -apple-system,"Hiragino Sans",sans-serif;
+    display:grid;grid-template-columns:minmax(220px,1.1fr) 3fr;gap:6px 16px;align-items:center}
+  .nw-hd{display:flex;gap:10px;align-items:center;min-width:0}
+  .nw-ic{flex-shrink:0;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size:20px;
+    background:rgba(139,92,255,.16);border:1px solid rgba(139,92,255,.4)}
+  .now.wait .nw-ic{animation:nwp 3s ease-in-out infinite} @keyframes nwp{50%{box-shadow:0 0 14px rgba(139,92,255,.55)}}
+  .now.hot .nw-ic{background:rgba(255,198,92,.16);border-color:var(--gold)} .now.hold .nw-ic{background:rgba(63,242,181,.14);border-color:var(--up)}
+  .now.stop .nw-ic{background:rgba(255,85,119,.14);border-color:var(--down)}
+  .nw-tt{min-width:0} .nw-tt b{display:block;font-size:15px;color:#fff;line-height:1.35} .nw-tt small{display:block;color:var(--mute);font-size:11px;line-height:1.5;margin-top:2px}
+  .nw-list{display:grid;grid-template-columns:repeat(5,1fr);gap:4px 12px;grid-row:span 2}
+  .nw-c{min-width:0;cursor:pointer;padding:3px 0}
+  .nw-c .t{display:flex;justify-content:space-between;align-items:baseline;font-size:11px;gap:4px}
+  .nw-c .t span{font-weight:800;font-family:ui-monospace,monospace} .nw-c .t em{font-style:normal;font-variant-numeric:tabular-nums;color:var(--text);font-weight:700;white-space:nowrap}
+  .nw-c.near .t em{color:var(--gold)} .nw-c.hold .t em{color:var(--up)} .nw-c.top .t span::after{content:"いちばん近い";font:700 8px/1 -apple-system,sans-serif;color:#07040d;background:var(--gold);border-radius:3px;padding:2px 3px;margin-left:5px;vertical-align:2px}
+  .nw-g{position:relative;height:8px;margin:5px 0 3px;border-radius:9px;background:linear-gradient(90deg,rgba(255,85,119,.35),rgba(139,92,255,.18) 30%,rgba(139,92,255,.18) 80%,rgba(63,242,181,.45))}
+  .nw-g::before,.nw-g::after{content:"";position:absolute;top:-3px;bottom:-3px;width:2px;border-radius:1px}
+  .nw-g::before{left:0;background:var(--down)} .nw-g::after{right:0;background:var(--up)}
+  .nw-g i{position:absolute;top:50%;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border-radius:50%;background:var(--c);border:2px solid #0a0612;box-shadow:0 0 8px var(--c);transition:left .8s}
+  .nw-c .l{display:flex;justify-content:space-between;font-size:8.5px;color:var(--mute);white-space:nowrap}
+  .nw-c .l small{font-size:inherit} .now .nw-c .l small,.now .nw-c .l .m{display:none}
+  .nw-c .l span{overflow:hidden;text-overflow:ellipsis}
+  .nw-ft{font-size:10.5px;color:var(--mute);line-height:1.6} .nw-ft b{color:var(--text);font-weight:600}
+  body.tv .now{font-size:min(1.2vw,17px)} body.tv .nw-tt b{font-size:min(1.6vw,24px)} body.tv .nw-tt small,body.tv .nw-ft{font-size:min(1.05vw,15px)}
+  body.tv .nw-c .t{font-size:min(1.2vw,17px)} body.tv .nw-c .l{font-size:min(.85vw,12px)} body.tv .nw-g{height:min(.9vw,12px)}
+  @media (max-aspect-ratio: 1/1){
+    .tiles>.now{order:1;grid-column:1/-1!important;display:block;padding:11px 12px 10px}
+    .nw-tt b{font-size:16px}
+    .nw-list{display:block;margin:10px 0 6px}
+    .nw-c{padding:7px 0 6px;border-top:1px dashed rgba(154,143,176,.16)}
+    .nw-c .t{font-size:13px} .nw-c .l{font-size:10px}
+    .now .nw-c .l small{display:inline} .now .nw-c .l .m{display:inline}
+    .nw-g{height:9px;margin:7px 0 4px}
+    .tile .g{font-size:9px}
+  }
 </style>
 </head>
 <body>
@@ -304,12 +341,13 @@ addEventListener("unhandledrejection",function(e){bar("⚠ エラー："+String(
     <div class="nbar" id="nbar"><span class="lab" id="nLab"><i></i>NEWS</span><div class="track"><div class="run" id="nrun"><a>ニュースを読み込んでいます…</a></div></div></div>
     <div class="pane tile"><div class="k">総資産<span>EQUITY</span></div><div class="v num" id="tEq">—</div><div class="s num" id="tEqS">—</div></div>
     <div class="pane tile"><div class="k">今月<span>MONTH</span></div><div class="v num" id="tM">—</div><div class="bar2"><i id="tMb"></i></div></div>
-    <div class="pane tile coin" id="tile_btc_jpy"><div class="k">BTC/JPY<span>ビットコイン</span></div><div class="v num" id="v_btc_jpy">—</div><div class="s num" id="s_btc_jpy">—</div><canvas class="mini" id="m_btc_jpy"></canvas></div>
-    <div class="pane tile coin" id="tile_xrp_jpy"><div class="k">XRP/JPY<span>リップル</span></div><div class="v num" id="v_xrp_jpy">—</div><div class="s num" id="s_xrp_jpy">—</div><canvas class="mini" id="m_xrp_jpy"></canvas></div>
-    <div class="pane tile coin" id="tile_sol_jpy"><div class="k">SOL/JPY<span>ソラナ</span></div><div class="v num" id="v_sol_jpy">—</div><div class="s num" id="s_sol_jpy">—</div><canvas class="mini" id="m_sol_jpy"></canvas></div>
-    <div class="pane tile coin" id="tile_eth_jpy"><div class="k">ETH/JPY<span>イーサリアム</span></div><div class="v num" id="v_eth_jpy">—</div><div class="s num" id="s_eth_jpy">—</div><canvas class="mini" id="m_eth_jpy"></canvas></div>
-    <div class="pane tile coin" id="tile_bnb_jpy"><div class="k">BNB/JPY<span>BNB</span></div><div class="v num" id="v_bnb_jpy">—</div><div class="s num" id="s_bnb_jpy">—</div><canvas class="mini" id="m_bnb_jpy"></canvas></div>
+    <div class="pane tile coin" id="tile_btc_jpy"><div class="k">BTC/JPY<span>ビットコイン</span></div><div class="v num" id="v_btc_jpy">—</div><div class="s num" id="s_btc_jpy">—</div><div class="g num" id="g_btc_jpy"></div><canvas class="mini" id="m_btc_jpy"></canvas></div>
+    <div class="pane tile coin" id="tile_xrp_jpy"><div class="k">XRP/JPY<span>リップル</span></div><div class="v num" id="v_xrp_jpy">—</div><div class="s num" id="s_xrp_jpy">—</div><div class="g num" id="g_xrp_jpy"></div><canvas class="mini" id="m_xrp_jpy"></canvas></div>
+    <div class="pane tile coin" id="tile_sol_jpy"><div class="k">SOL/JPY<span>ソラナ</span></div><div class="v num" id="v_sol_jpy">—</div><div class="s num" id="s_sol_jpy">—</div><div class="g num" id="g_sol_jpy"></div><canvas class="mini" id="m_sol_jpy"></canvas></div>
+    <div class="pane tile coin" id="tile_eth_jpy"><div class="k">ETH/JPY<span>イーサリアム</span></div><div class="v num" id="v_eth_jpy">—</div><div class="s num" id="s_eth_jpy">—</div><div class="g num" id="g_eth_jpy"></div><canvas class="mini" id="m_eth_jpy"></canvas></div>
+    <div class="pane tile coin" id="tile_bnb_jpy"><div class="k">BNB/JPY<span>BNB</span></div><div class="v num" id="v_bnb_jpy">—</div><div class="s num" id="s_bnb_jpy">—</div><div class="g num" id="g_bnb_jpy"></div><canvas class="mini" id="m_bnb_jpy"></canvas></div>
     <div class="pane tile"><div class="k">状態<span>STATUS</span></div><div class="v" id="tSt">—</div><div class="s" id="tSt2">—</div></div>
+    <div class="pane now" id="now"><div class="nw-hd"><div class="nw-ic" id="nwIc">⏳</div><div class="nw-tt"><b id="nwT">読み込み中…</b><small id="nwS"></small></div></div><div class="nw-list" id="nwL"></div><div class="nw-ft" id="nwF"></div></div>
   </div>
   <div class="pane candle"><h3 id="cH">CHART<span>1分足</span></h3><div class="fill"><canvas id="cvC"></canvas></div></div>
   <div class="pane room"><h3>BOT ROOM<span id="roomSub">ビット・リプル・ソラ・イーサ・ビーナ</span></h3><div class="fill" style="inset:22px 0 0"><canvas id="cvR"></canvas></div></div>
@@ -347,11 +385,10 @@ addEventListener("unhandledrejection",function(e){bar("⚠ エラー："+String(
   </ol>
   <p style="font-size:11px;color:var(--mute)">終わったらClaudeに「通知テスト」と伝えると、テスト通知を送ります。</p>
   <button class="x2" id="ntX">閉じる</button></div></div>
-<div class="news" id="news"><div class="card"><div class="ver">ROOT BOT v3.1</div><h2>新しくなりました</h2><ul>
-  <li><span>🔀</span><b>「流れ」タブ</b><small>判定 → 条件 → 安全 → 注文。ボットがどこまで進んだかと、5銘柄の「買いラインまであと何%」を実データで表示。タップでその銘柄のチャートへ</small></li>
-  <li><span>🎯</span><b>接近のお知らせ</b><small>買いラインまで2%以内に近づいた銘柄を、スマホに1回だけ通知します</small></li>
-  <li><span>📏</span><b>言い方をそろえました</b><small>ラインを超えても、4時間足の終値で確定するまでは「確定待ち」と表示</small></li>
-  <li><span>🧪</span><b>5銘柄で検証し直し</b><small>ソラナ・BNBを含む今の設定で11/28まで計算し直しました。成績は前回と同じでした</small></li>
+<div class="news" id="news"><div class="card"><div class="ver">ROOT BOT v3.2</div><h2>新しくなりました</h2><ul>
+  <li><span>⏳</span><b>「いまの判断」カード</b><small>画面の上に、ボットがいま何をしていて、なぜ買わないのかをひと言で出します</small></li>
+  <li><span>📍</span><b>5銘柄の位置がひと目で</b><small>赤い線（手じまい線）〜緑の線（買いライン）のどこに今の値段があるかを●で表示。一番近い銘柄に印がつきます</small></li>
+  <li><span>🪙</span><b>コインの枠にも「買いまで○%」</b><small>値段の下に、買いラインまでの距離を出しました</small></li>
 </ul><button id="newsX">OK</button></div></div>
 <div class="banner" id="ban"><b id="banK"></b><div class="num" id="banV"></div><small id="banS"></small></div>
 <div class="demo" id="demo" hidden>サンプル映像（実データではありません）</div>
@@ -450,7 +487,7 @@ function applyStatus(d){
     mo.state=d.halted?"sleep":d.positions.some(x=>x.pair===p)?"hold":"watch";}
   // 月
   const ms=Object.entries(d.monthly||{}).filter(([,v])=>v.start&&v.end).slice(-6).reverse();
-  renderKpi(d); renderFunnel(d); renderToday(); renderReady(); renderPipe();
+  renderKpi(d); renderFunnel(d); renderToday(); renderReady(); renderPipe(); renderNow();
   $("mon").innerHTML="<table>"+ms.map(([k,v])=>{const r=v.end/v.start-1,w=Math.min(60,Math.abs(r)*600);
     return`<tr><td>${k}</td><td><span class="mbar" style="width:${w}px;background:${r>=0?"var(--up)":"var(--down)"}"></span><span class="num ${cls(r)}">${pct(r,1)}</span>${r>=d.target?" ★":""}</td></tr>`}).join("")+"</table>";
 }
@@ -811,7 +848,7 @@ function judge(p){
 async function loadHourly(){
   if(DEMO)return;
   for(const p of PAIRS){try{const d=await(await fetch(`/api/market?pair=${p}&tf=4hour`)).json();if(d.ohlc)S.h1[p]=d.ohlc;}catch(e){}}
-  drawMinis(); renderPipe();
+  drawMinis(); renderPipe(); renderNow();
 }
 document.addEventListener("click",e=>{const b=e.target.closest("[data-tf]");if(!b)return;TF=b.dataset.tf;});
 
@@ -879,6 +916,43 @@ $("pipe").addEventListener("click",e=>{const r=e.target.closest(".pp-row");if(!r
 S.ppI=0; setInterval(()=>{if(FT!=="pipe"||document.hidden)return;const rs=document.querySelectorAll("#pipe .pp-row");if(!rs.length)return;
   rs.forEach(r=>r.classList.remove("scan"));rs[S.ppI%rs.length].classList.add("scan");S.ppI++;},900);
 setInterval(renderPipe,10000);
+
+/* ================= v3.2 いまの判断 =================
+   作り物の数字は出さない：status.json（ボットの記録）と bitbank の価格だけで描く */
+function renderNow(){
+  const d=S.status, box=$("now"); if(!box||!d)return;
+  const sc=d.scan||{}, rows=pipeRows(d).map(r=>{const j=judge(r.p),b=sc[r.p];return{...r,lo:j?j.lo:b&&b.exit_level};});
+  const free=rows.filter(r=>!r.pos&&!r.ord&&r.dist!=null).sort((a,b)=>a.dist-b.dist), top=free[0];
+  const held=rows.filter(r=>r.pos), ord=rows.filter(r=>r.ord), over=rows.filter(r=>!r.pos&&!r.ord&&r.dist!=null&&r.dist<=0);
+  let k,ic,t,sub;
+  if(d.halted){k="stop";ic="🛑";t="今月は停止中です";sub="月初から−20%に届いたので全部手じまいしました。翌月の最初の判断で自動で再開します。";}
+  else if(held.length){k="hold";ic="💎";t=`${held.length}銘柄を保有中`;sub=held.map(r=>`${NAME[r.p]} ${pct(r.live/r.pos.entry-1,1)}`).join("・")+"。下がったら損切りラインで自動で手じまいします。";}
+  else if(ord.length){k="hot";ic="🎯";t=`${ord.map(r=>NAME[r.p]).join("・")}を指値で買い待ち`;sub="安い手数料で買えるよう待っています。4時間足2本で約定しなければ成行で買います。";}
+  else if(over.length){k="hot";ic="⚡";t=`${over.map(r=>NAME[r.p]).join("・")}が買いラインを超えています`;sub="4時間足の終値でラインの上に残れば、次の判断で買います。";}
+  else{k="wait";ic="⏳";t=`いまは待機中　${NP}銘柄とも買いラインの下`;
+    sub="この作戦は「過去20日の最高値を上抜けた時だけ買う」ルールです。下がっている相場では手を出さないので、売買がないのは故障ではありません。";}
+  box.className="pane now "+k; $("nwIc").textContent=ic; $("nwT").textContent=t; $("nwS").textContent=sub;
+  $("nwL").innerHTML=rows.map(r=>{
+    let pos=null; if(r.live&&r.hi&&r.lo&&r.hi>r.lo)pos=Math.max(0,Math.min(1,(r.live-r.lo)/(r.hi-r.lo)));
+    const st=r.pos?"hold":r.dist!=null&&r.dist<.05?"near":"", isTop=top&&top.p===r.p&&!held.length&&!ord.length;
+    const right=r.pos?`保有 ${pct(r.live/r.pos.entry-1,1)}`:r.ord?"指値待ち":r.dist==null?"—":r.dist<=0?"ライン超え":`買いまで +${(r.dist*100).toFixed(1)}%`;
+    return`<div class="nw-c ${st}${isTop?" top":""}" data-p="${r.p}" style="--c:${COIN[r.p]}"><div class="t"><span style="color:${COIN[r.p]}">${SYM[r.p]}</span><em>${right}</em></div>
+      <div class="nw-g">${pos!=null?`<i style="left:${(pos*100).toFixed(1)}%"></i>`:""}</div>
+      <div class="l"><span><small>手じまい線 </small>${r.lo?fmt(r.lo,r.p):"—"}</span><span class="m">${r.live?fmt(r.live,r.p):"—"}</span><span><small>買いライン </small>${r.hi?fmt(r.hi,r.p):"—"}</span></div></div>`;}).join("");
+  const f=((d.funnel||{})[d.month])||{}, days=d.started_at?Math.max(1,Math.ceil((Date.now()-d.started_at)/864e5)):null;
+  const sd=d.started_at?new Date(d.started_at+9*36e5):null, nTr=(d.trades||[]).length;
+  $("nwF").innerHTML=(sd?`${sd.getUTCMonth()+1}/${sd.getUTCDate()}から<b>${days}日目</b>・`:"")+`今月の判断 <b>${(f.checked||0).toLocaleString()}回</b>・売買 <b>${nTr}回</b>・次の判断まで <b class="num">${cd(Math.ceil(Date.now()/BAR4)*BAR4-Date.now()).slice(0,-3)}</b>`+
+    `<br>● は今の値段。左の赤線（手じまい線）〜右の緑線（買いライン）のどこにいるかを表します。`;
+  // コインのタイルにも「買いまで」を出す
+  rows.forEach(r=>{const g=$("g_"+r.p); if(!g)return;
+    g.className="g num "+(r.pos?"hold":r.dist!=null&&r.dist<.05?"near":"");
+    g.innerHTML=r.pos?`保有 <b>${pct(r.live/r.pos.entry-1,1)}</b>`:r.dist==null?"":r.dist<=0?"<b>ライン超え</b>":`買いまで <b>+${(r.dist*100).toFixed(1)}%</b>`;
+    if(!S.tick[r.p]&&r.live)$("v_"+r.p).textContent=fmt(r.live,r.p);});
+}
+$("nwL").addEventListener("click",e=>{const c=e.target.closest(".nw-c");if(!c)return;const i=PAIRS.indexOf(c.dataset.p);if(i<0)return;
+  S.focus=i;S.focusAt=performance.now()+45000;markSel();loadMarket(true);sfx("tap");
+  if(innerWidth<innerHeight)document.querySelector(".candle").scrollIntoView({behavior:"smooth",block:"center"});});
+setInterval(()=>{if(!document.hidden)renderNow();},10000);
 
 function drawCandles(){
   const[W,H]=CC.fit(),x=CC.x; x.clearRect(0,0,W,H);
@@ -1032,9 +1106,9 @@ function drawBacktest(){
 addEventListener("resize",()=>drawBacktest());
 loadBacktest(); setInterval(loadBacktest,30*60000);
 
-(()=>{ if(store.get("rb_news")==="v3.1"||new URLSearchParams(location.search).has("tv"))return;
+(()=>{ if(store.get("rb_news")==="v3.2"||new URLSearchParams(location.search).has("tv"))return;
   setTimeout(()=>$("news").classList.add("show"),900);
-  $("newsX").onclick=()=>{$("news").classList.remove("show");store.set("rb_news","v3.1");};})();
+  $("newsX").onclick=()=>{$("news").classList.remove("show");store.set("rb_news","v3.2");};})();
 
 /* ================= 成績パネルのタブ（成績・今日・本番準備） ================= */
 let MT=store.get("rb_mt")||"stats";
