@@ -187,7 +187,7 @@ addEventListener("unhandledrejection",function(e){bar("⚠ エラー："+String(
     #tile_eth_jpy,#tile_bnb_jpy{grid-column:span 3!important}
     #desk{position:static;padding:max(8px,env(safe-area-inset-top)) 7px 10px;gap:6px;
       grid-template-columns:1fr;
-      grid-template-rows:auto auto calc(41dvh) calc(37dvh) 380px 200px 290px 360px;
+      grid-template-rows:auto auto calc(41dvh) calc(37dvh) 380px 250px 290px 360px;
       grid-template-areas:"bar" "tiles" "room" "candle" "feed" "equity" "verify" "month"}
     .hb .t2{display:none}
     .say{order:0;grid-column:1/-1} .nbar{order:0}
@@ -298,19 +298,21 @@ addEventListener("unhandledrejection",function(e){bar("⚠ エラー："+String(
   .tile .g{font-size:9px;margin-top:2px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .tile .g b{color:var(--text);font-weight:700} .tile .g.near b{color:var(--gold)} .tile .g.hold b{color:var(--up)}
   .now{grid-column:1/-1;padding:10px 12px 9px;font:12px/1.5 -apple-system,"Hiragino Sans",sans-serif;
-    display:grid;grid-template-columns:minmax(220px,1.1fr) 3fr;gap:6px 16px;align-items:center}
+    display:grid;grid-template-columns:minmax(230px,1fr) minmax(250px,.85fr) 2.6fr;gap:4px 16px;align-items:center}
+  .now>.nw-hd{grid-column:1;grid-row:1} .now>.nw-ft{grid-column:1;grid-row:2} .now>.nw-cmp{grid-column:2;grid-row:1/3} .now>.nw-list{grid-column:3;grid-row:1/3}
+  .now .nw-ft .hint{display:none}
   .nw-hd{display:flex;gap:10px;align-items:center;min-width:0}
   .nw-ic{flex-shrink:0;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size:20px;
     background:rgba(139,92,255,.16);border:1px solid rgba(139,92,255,.4)}
   .now.wait .nw-ic{animation:nwp 3s ease-in-out infinite} @keyframes nwp{50%{box-shadow:0 0 14px rgba(139,92,255,.55)}}
   .now.hot .nw-ic{background:rgba(255,198,92,.16);border-color:var(--gold)} .now.hold .nw-ic{background:rgba(63,242,181,.14);border-color:var(--up)}
   .now.stop .nw-ic{background:rgba(255,85,119,.14);border-color:var(--down)}
-  .nw-tt{min-width:0} .nw-tt b{display:block;font-size:15px;color:#fff;line-height:1.35} .nw-tt small{display:block;color:var(--mute);font-size:11px;line-height:1.5;margin-top:2px}
-  .nw-list{display:grid;grid-template-columns:repeat(5,1fr);gap:4px 12px;grid-row:span 2}
+  .nw-tt{min-width:0} .nw-tt b{display:block;font-size:14px;color:#fff;line-height:1.35} .nw-tt small{display:block;color:var(--mute);font-size:11px;line-height:1.5;margin-top:2px}
+  .nw-list{display:grid;grid-template-columns:repeat(5,1fr);gap:4px 12px}
   .nw-c{min-width:0;cursor:pointer;padding:3px 0}
   .nw-c .t{display:flex;justify-content:space-between;align-items:baseline;font-size:11px;gap:4px}
   .nw-c .t span{font-weight:800;font-family:ui-monospace,monospace} .nw-c .t em{font-style:normal;font-variant-numeric:tabular-nums;color:var(--text);font-weight:700;white-space:nowrap}
-  .nw-c.near .t em{color:var(--gold)} .nw-c.hold .t em{color:var(--up)} .nw-c.top .t span::after{content:"いちばん近い";font:700 8px/1 -apple-system,sans-serif;color:#07040d;background:var(--gold);border-radius:3px;padding:2px 3px;margin-left:5px;vertical-align:2px}
+  .nw-c.near .t em{color:var(--gold)} .nw-c.hold .t em{color:var(--up)} .nw-c.top .t span::after{content:"最接近";font:700 8px/1 -apple-system,sans-serif;color:#07040d;background:var(--gold);border-radius:3px;padding:2px 3px;margin-left:5px;vertical-align:2px}
   .nw-g{position:relative;height:8px;margin:5px 0 3px;border-radius:9px;background:linear-gradient(90deg,rgba(255,85,119,.35),rgba(139,92,255,.18) 30%,rgba(139,92,255,.18) 80%,rgba(63,242,181,.45))}
   .nw-g::before,.nw-g::after{content:"";position:absolute;top:-3px;bottom:-3px;width:2px;border-radius:1px}
   .nw-g::before{left:0;background:var(--down)} .nw-g::after{right:0;background:var(--up)}
@@ -318,6 +320,14 @@ addEventListener("unhandledrejection",function(e){bar("⚠ エラー："+String(
   .nw-c .l{display:flex;justify-content:space-between;font-size:8.5px;color:var(--mute);white-space:nowrap}
   .nw-c .l small{font-size:inherit} .now .nw-c .l small,.now .nw-c .l .m{display:none}
   .nw-c .l span{overflow:hidden;text-overflow:ellipsis}
+  .nw-cmp{display:grid;grid-template-columns:1fr auto 1fr;gap:4px 8px;align-items:center;padding:8px 10px;border-radius:10px;
+    background:rgba(255,255,255,.03);border:1px solid rgba(139,92,255,.3)}
+  .nw-cmp.good{border-color:rgba(63,242,181,.45);background:linear-gradient(135deg,rgba(63,242,181,.08),rgba(139,92,255,.04))}
+  .nw-cmp .a small,.nw-cmp .r small{display:block;font-size:9.5px;color:var(--mute)} .nw-cmp .a b{display:block;font-size:17px;line-height:1.25}
+  .nw-cmp .a em,.nw-cmp .r em{display:block;font-style:normal;font-size:9.5px;color:var(--mute)}
+  .nw-cmp .vs{font:800 10px ui-monospace,monospace;color:var(--mute)}
+  .nw-cmp .r{grid-column:1/-1;border-top:1px dashed rgba(154,143,176,.25);padding-top:6px;margin-top:2px}
+  .nw-cmp .r b{font-size:14px;color:#fff} .nw-cmp.good .r b{color:var(--up)}
   .nw-ft{font-size:10.5px;color:var(--mute);line-height:1.6} .nw-ft b{color:var(--text);font-weight:600}
   body.tv .now{font-size:min(1.2vw,17px)} body.tv .nw-tt b{font-size:min(1.6vw,24px)} body.tv .nw-tt small,body.tv .nw-ft{font-size:min(1.05vw,15px)}
   body.tv .nw-c .t{font-size:min(1.2vw,17px)} body.tv .nw-c .l{font-size:min(.85vw,12px)} body.tv .nw-g{height:min(.9vw,12px)}
@@ -329,6 +339,8 @@ addEventListener("unhandledrejection",function(e){bar("⚠ エラー："+String(
     .nw-c .t{font-size:13px} .nw-c .l{font-size:10px}
     .now .nw-c .l small{display:inline} .now .nw-c .l .m{display:inline}
     .nw-g{height:9px;margin:7px 0 4px}
+    .now .nw-ft .hint{display:inline}
+    .nw-cmp{margin:4px 0 8px} .nw-cmp .a b{font-size:20px} .nw-cmp .r b{font-size:16px}
     .tile .g{font-size:9px}
   }
 </style>
@@ -347,14 +359,14 @@ addEventListener("unhandledrejection",function(e){bar("⚠ エラー："+String(
     <div class="pane tile coin" id="tile_eth_jpy"><div class="k">ETH/JPY<span>イーサリアム</span></div><div class="v num" id="v_eth_jpy">—</div><div class="s num" id="s_eth_jpy">—</div><div class="g num" id="g_eth_jpy"></div><canvas class="mini" id="m_eth_jpy"></canvas></div>
     <div class="pane tile coin" id="tile_bnb_jpy"><div class="k">BNB/JPY<span>BNB</span></div><div class="v num" id="v_bnb_jpy">—</div><div class="s num" id="s_bnb_jpy">—</div><div class="g num" id="g_bnb_jpy"></div><canvas class="mini" id="m_bnb_jpy"></canvas></div>
     <div class="pane tile"><div class="k">状態<span>STATUS</span></div><div class="v" id="tSt">—</div><div class="s" id="tSt2">—</div></div>
-    <div class="pane now" id="now"><div class="nw-hd"><div class="nw-ic" id="nwIc">⏳</div><div class="nw-tt"><b id="nwT">読み込み中…</b><small id="nwS"></small></div></div><div class="nw-list" id="nwL"></div><div class="nw-ft" id="nwF"></div></div>
+    <div class="pane now" id="now"><div class="nw-hd"><div class="nw-ic" id="nwIc">⏳</div><div class="nw-tt"><b id="nwT">読み込み中…</b><small id="nwS"></small></div></div><div class="nw-list" id="nwL"></div><div class="nw-cmp" id="nwCmp" hidden></div><div class="nw-ft" id="nwF"></div></div>
   </div>
   <div class="pane candle"><h3 id="cH">CHART<span>1分足</span></h3><div class="fill"><canvas id="cvC"></canvas></div></div>
   <div class="pane room"><h3>BOT ROOM<span id="roomSub">ビット・リプル・ソラ・イーサ・ビーナ</span></h3><div class="fill" style="inset:22px 0 0"><canvas id="cvR"></canvas></div></div>
   <div class="pane feed"><h3><span class="ftabs"><button data-ft="pipe" class="on">流れ</button><button data-ft="log">実況</button></span><span id="ftSub">PIPELINE</span></h3>
     <div class="list" style="mask-image:none" id="ft_pipe"><div id="pipe"><div class="pp-foot">読み込み中…</div></div></div>
     <div class="list" id="ft_log" hidden><div class="sec">保有中</div><div id="pos"></div><div class="sec">売買</div><div id="log"></div></div></div>
-  <div class="pane equity"><h3>資産の推移<span id="eqSpan">EQUITY</span></h3><div class="fill"><canvas id="cvE"></canvas></div></div>
+  <div class="pane equity"><h3>資産の推移<span style="color:var(--mute);letter-spacing:0;text-transform:none">（ボットと、持っていた場合）</span><span id="eqSpan">EQUITY</span></h3><div class="fill"><canvas id="cvE"></canvas></div></div>
   <div class="pane verify"><h3>作戦の検証<span id="vfP">過去データ</span></h3><div class="vf">
     <div class="kpi" id="vfK"></div>
     <div class="cv"><canvas id="cvV"></canvas></div>
@@ -385,10 +397,10 @@ addEventListener("unhandledrejection",function(e){bar("⚠ エラー："+String(
   </ol>
   <p style="font-size:11px;color:var(--mute)">終わったらClaudeに「通知テスト」と伝えると、テスト通知を送ります。</p>
   <button class="x2" id="ntX">閉じる</button></div></div>
-<div class="news" id="news"><div class="card"><div class="ver">ROOT BOT v3.2</div><h2>新しくなりました</h2><ul>
-  <li><span>⏳</span><b>「いまの判断」カード</b><small>画面の上に、ボットがいま何をしていて、なぜ買わないのかをひと言で出します</small></li>
-  <li><span>📍</span><b>5銘柄の位置がひと目で</b><small>赤い線（手じまい線）〜緑の線（買いライン）のどこに今の値段があるかを●で表示。一番近い銘柄に印がつきます</small></li>
-  <li><span>🪙</span><b>コインの枠にも「買いまで○%」</b><small>値段の下に、買いラインまでの距離を出しました</small></li>
+<div class="news" id="news"><div class="card"><div class="ver">ROOT BOT v3.3</div><h2>新しくなりました</h2><ul>
+  <li><span>🛡️</span><b>「待ったおかげで」がわかる</b><small>ボットが動き始めた日から、同じ元手で5コインをただ持っていた場合と比べて、いくら損を避けられたかを表示</small></li>
+  <li><span>📈</span><b>資産の推移が2本線に</b><small>ピンク＝ボット、点線＝5コインを持っていた場合。元手の線つき</small></li>
+  <li><span>⏳</span><b>「いまの判断」カード</b><small>なぜ待っているのか、5銘柄が買いラインまであと何%かを、画面の上でひと目で</small></li>
 </ul><button id="newsX">OK</button></div></div>
 <div class="banner" id="ban"><b id="banK"></b><div class="num" id="banV"></div><small id="banS"></small></div>
 <div class="demo" id="demo" hidden>サンプル映像（実データではありません）</div>
@@ -931,7 +943,7 @@ function renderNow(){
   else if(over.length){k="hot";ic="⚡";t=`${over.map(r=>NAME[r.p]).join("・")}が買いラインを超えています`;sub="4時間足の終値でラインの上に残れば、次の判断で買います。";}
   else{k="wait";ic="⏳";t=`いまは待機中　${NP}銘柄とも買いラインの下`;
     sub="この作戦は「過去20日の最高値を上抜けた時だけ買う」ルールです。下がっている相場では手を出さないので、売買がないのは故障ではありません。";}
-  box.className="pane now "+k; $("nwIc").textContent=ic; $("nwT").textContent=t; $("nwS").textContent=sub;
+  box.className="pane now "+k; $("nwIc").textContent=ic; $("nwT").innerHTML=t.split("　").map(q=>`<span style="display:inline-block">${q}</span>`).join(" "); $("nwS").textContent=sub;
   $("nwL").innerHTML=rows.map(r=>{
     let pos=null; if(r.live&&r.hi&&r.lo&&r.hi>r.lo)pos=Math.max(0,Math.min(1,(r.live-r.lo)/(r.hi-r.lo)));
     const st=r.pos?"hold":r.dist!=null&&r.dist<.05?"near":"", isTop=top&&top.p===r.p&&!held.length&&!ord.length;
@@ -939,10 +951,19 @@ function renderNow(){
     return`<div class="nw-c ${st}${isTop?" top":""}" data-p="${r.p}" style="--c:${COIN[r.p]}"><div class="t"><span style="color:${COIN[r.p]}">${SYM[r.p]}</span><em>${right}</em></div>
       <div class="nw-g">${pos!=null?`<i style="left:${(pos*100).toFixed(1)}%"></i>`:""}</div>
       <div class="l"><span><small>手じまい線 </small>${r.lo?fmt(r.lo,r.p):"—"}</span><span class="m">${r.live?fmt(r.live,r.p):"—"}</span><span><small>買いライン </small>${r.hi?fmt(r.hi,r.p):"—"}</span></div></div>`;}).join("");
+  const hc=holdCurve(), cmp=$("nwCmp");
+  if(hc&&cmp){const br=d.equity/hc.base-1, diff=d.equity-hc.val, good=diff>=0;
+    const worst=Object.entries(hc.per).sort((a,b)=>a[1]-b[1])[0], sd2=new Date(d.started_at+9*36e5);
+    cmp.hidden=false; cmp.className="nw-cmp "+(good?"good":"bad");
+    cmp.innerHTML=`<div class="a"><small>ボット</small><b class="num ${cls(br)}">${pct(br,1)}</b><em class="num">${yen(d.equity)}</em></div>
+      <div class="vs">vs</div>
+      <div class="a"><small>5コインを持っていたら</small><b class="num ${cls(hc.ret)}">${pct(hc.ret,1)}</b><em class="num">${yen(hc.val)}</em></div>
+      <div class="r"><small>${good?"待ったおかげで":"持っていた方が"}</small><b class="num">${good?"損を "+yen(Math.abs(diff))+" 回避":"+"+yen(Math.abs(diff))+" 多い"}</b>
+      <em>${sd2.getUTCMonth()+1}/${sd2.getUTCDate()}から同じ元手で比較・手数料なし。一番下げたのは${NAME[worst[0]]} ${pct(worst[1],1)}</em></div>`;}
   const f=((d.funnel||{})[d.month])||{}, days=d.started_at?Math.max(1,Math.ceil((Date.now()-d.started_at)/864e5)):null;
   const sd=d.started_at?new Date(d.started_at+9*36e5):null, nTr=(d.trades||[]).length;
   $("nwF").innerHTML=(sd?`${sd.getUTCMonth()+1}/${sd.getUTCDate()}から<b>${days}日目</b>・`:"")+`今月の判断 <b>${(f.checked||0).toLocaleString()}回</b>・売買 <b>${nTr}回</b>・次の判断まで <b class="num">${cd(Math.ceil(Date.now()/BAR4)*BAR4-Date.now()).slice(0,-3)}</b>`+
-    `<br>● は今の値段。左の赤線（手じまい線）〜右の緑線（買いライン）のどこにいるかを表します。`;
+    `<span class="hint"><br>● は今の値段。左の赤線（手じまい線）〜右の緑線（買いライン）のどこにいるかを表します。</span>`;
   // コインのタイルにも「買いまで」を出す
   rows.forEach(r=>{const g=$("g_"+r.p); if(!g)return;
     g.className="g num "+(r.pos?"hold":r.dist!=null&&r.dist<.05?"near":"");
@@ -1028,15 +1049,54 @@ function drawCandles(){
 }
 
 /* ================= 資産グラフ・3銘柄 ================= */
+/* v3.3：資産の推移に「5コインを均等に持っていた場合」を重ねる（同じ元手・同じ開始時刻・手数料なしで計算） */
+function holdCurve(){ if(S._hc&&performance.now()-S._hcT<2000)return S._hc; S._hcT=performance.now(); return S._hc=holdCurve0(); }
+function holdCurve0(){
+  const d=S.status; if(!d||!d.started_at)return null; const t0=d.started_at, base=d.total_start_equity||100000;
+  const ser=[]; for(const p of PAIRS){const o=S.h1[p]; if(!o||o.length<3)return null;
+    let i0=-1; for(let i=0;i<o.length;i++){if(o[i][0]<=t0)i0=i;else break;} if(i0<0)return null;
+    ser.push({p,p0:o[i0][4],pts:o.slice(i0+1).map(r=>[Math.min(r[0]+BAR4,Date.now()),r[4]])});}
+  const ts=[t0,...ser[0].pts.map(q=>q[0])];
+  const val=k=>base*ser.reduce((a,s)=>{const q=k<0?s.p0:(s.pts[Math.min(k,s.pts.length-1)]||[0,s.p0])[1];return a+q/s.p0;},0)/ser.length;
+  const pts=ts.map((t,i)=>[t,val(i-1)]);
+  const nowV=base*ser.reduce((a,s)=>{const lv=S.tick[s.p]?S.tick[s.p].last:s.pts.length?s.pts[s.pts.length-1][1]:s.p0;return a+lv/s.p0;},0)/ser.length;
+  pts.push([Date.now(),nowV]);
+  const per=Object.fromEntries(ser.map(s=>{const lv=S.tick[s.p]?S.tick[s.p].last:s.pts.length?s.pts[s.pts.length-1][1]:s.p0;return[s.p,lv/s.p0-1];}));
+  return{pts,ret:nowV/base-1,val:nowV,base,per};
+}
 function drawEquity(){
   const[W,H]=CE.fit(),x=CE.x; x.clearRect(0,0,W,H);
-  const h=S.status?S.status.equity_history||[]:[]; if(h.length<2)return;
-  const v=h.slice(-400).map(r=>r[1]); v[v.length-1]=S.eqShown;
-  const lo=Math.min(...v),hi=Math.max(...v),Y=q=>4+(1-(q-lo)/(hi-lo||1))*(H-10),X=i=>i/(v.length-1)*W;
-  const g=x.createLinearGradient(0,0,0,H); g.addColorStop(0,"rgba(255,95,199,.35)"); g.addColorStop(1,"rgba(139,92,255,0)");
-  const EP=v.map((q,i)=>[X(i),Y(q)]);
-  x.beginPath(); curve(x,EP); x.lineTo(W,H); x.lineTo(0,H); x.fillStyle=g; x.fill();
-  x.beginPath(); curve(x,EP); x.strokeStyle="#ff5fc7"; x.lineWidth=1.6; x.shadowColor="#ff5fc7"; x.shadowBlur=8; x.stroke(); x.shadowBlur=0;
+  const d=S.status, h=d?d.equity_history||[]:[]; if(h.length<2)return;
+  const base=d.total_start_equity||100000, hc=holdCurve();
+  const eq=h.slice(-400).map(r=>[r[0],r[1]]); eq.push([Date.now(),S.eqShown]);
+  const t0=Math.min(eq[0][0],hc?hc.pts[0][0]:Infinity), t1=Date.now();
+  const all=[...eq.map(q=>q[1]),...(hc?hc.pts.map(q=>q[1]):[]),base];
+  let lo=Math.min(...all),hi=Math.max(...all); const pd=(hi-lo||base*.02)*.12; lo-=pd; hi+=pd;
+  const top=hc?30:6, Y=q=>top+(1-(q-lo)/(hi-lo))*(H-top-16), X=t=>(t-t0)/(t1-t0||1)*(W-4)+2;
+  // 元手の線
+  x.setLineDash([3,4]); x.strokeStyle="rgba(154,143,176,.45)"; x.lineWidth=1; x.beginPath(); x.moveTo(0,Y(base)); x.lineTo(W,Y(base)); x.stroke(); x.setLineDash([]);
+  x.font="9px ui-monospace,'Hiragino Sans',sans-serif"; x.fillStyle="#6d6385"; x.fillText("元手 "+yen(base),4,Y(base)-4);
+  // 日付
+  const sd=new Date(t0+9*36e5), ed=new Date(t1+9*36e5); x.fillText(`${sd.getUTCMonth()+1}/${sd.getUTCDate()}`,2,H-3);
+  x.textAlign="right"; x.fillText("今",W-2,H-3); x.textAlign="left";
+  // 持っていた場合（点線・赤〜灰）
+  if(hc){const HP=hc.pts.map(q=>[X(q[0]),Y(q[1])]), col=hc.ret<0?"#ff5577":"#3ff2b5";
+    x.beginPath(); curve(x,HP); x.lineTo(HP[HP.length-1][0],Y(base)); x.lineTo(HP[0][0],Y(base)); x.closePath();
+    x.fillStyle=hc.ret<0?"rgba(255,85,119,.10)":"rgba(63,242,181,.08)"; x.fill();
+    x.beginPath(); curve(x,HP); x.strokeStyle=col; x.globalAlpha=.85; x.setLineDash([5,4]); x.lineWidth=1.4; x.stroke(); x.setLineDash([]); x.globalAlpha=1;
+    const l=HP[HP.length-1]; x.fillStyle=col; x.beginPath(); x.arc(l[0]-3,l[1],3,0,7); x.fill();}
+  // ボット（ピンクの実線）
+  const EP=eq.map(q=>[X(q[0]),Y(q[1])]);
+  x.beginPath(); curve(x,EP); x.strokeStyle="#ff5fc7"; x.lineWidth=2.2; x.shadowColor="#ff5fc7"; x.shadowBlur=8; x.stroke(); x.shadowBlur=0;
+  const le=EP[EP.length-1]; x.fillStyle="#ff5fc7"; x.beginPath(); x.arc(le[0]-3,le[1],3.5,0,7); x.fill();
+  // 凡例
+  if(hc){const br=S.eqShown/base-1;
+    x.fillStyle="rgba(10,6,18,.78)"; rr(x,2,2,Math.min(W-4,330),22,5); x.fill();
+    x.font="bold 10px ui-monospace,'Hiragino Sans',sans-serif";
+    x.fillStyle="#ff5fc7"; x.fillRect(9,12,14,2.5); x.fillText(`ボット ${pct(br,1)}`,27,16);
+    const wx=27+x.measureText(`ボット ${pct(br,1)}`).width+14;
+    x.strokeStyle=hc.ret<0?"#ff5577":"#3ff2b5"; x.setLineDash([4,3]); x.lineWidth=1.6; x.beginPath(); x.moveTo(wx,13); x.lineTo(wx+14,13); x.stroke(); x.setLineDash([]);
+    x.fillStyle=hc.ret<0?"#ff5577":"#3ff2b5"; x.fillText(`5コインを持っていたら ${pct(hc.ret,1)}`,wx+18,16);}
   $("eqSpan").textContent=yen(S.eqShown);
 }
 function drawStrip(){
@@ -1106,9 +1166,9 @@ function drawBacktest(){
 addEventListener("resize",()=>drawBacktest());
 loadBacktest(); setInterval(loadBacktest,30*60000);
 
-(()=>{ if(store.get("rb_news")==="v3.2"||new URLSearchParams(location.search).has("tv"))return;
+(()=>{ if(store.get("rb_news")==="v3.3"||new URLSearchParams(location.search).has("tv"))return;
   setTimeout(()=>$("news").classList.add("show"),900);
-  $("newsX").onclick=()=>{$("news").classList.remove("show");store.set("rb_news","v3.2");};})();
+  $("newsX").onclick=()=>{$("news").classList.remove("show");store.set("rb_news","v3.3");};})();
 
 /* ================= 成績パネルのタブ（成績・今日・本番準備） ================= */
 let MT=store.get("rb_mt")||"stats";
