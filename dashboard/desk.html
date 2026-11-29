@@ -187,7 +187,7 @@ addEventListener("unhandledrejection",function(e){bar("⚠ エラー："+String(
     #tile_eth_jpy,#tile_bnb_jpy{grid-column:span 3!important}
     #desk{position:static;padding:max(8px,env(safe-area-inset-top)) 7px 10px;gap:6px;
       grid-template-columns:1fr;
-      grid-template-rows:auto auto calc(41dvh) calc(37dvh) 300px 200px 290px 360px;
+      grid-template-rows:auto auto calc(41dvh) calc(37dvh) 380px 200px 290px 360px;
       grid-template-areas:"bar" "tiles" "room" "candle" "feed" "equity" "verify" "month"}
     .hb .t2{display:none}
     .say{order:0;grid-column:1/-1} .nbar{order:0}
@@ -236,6 +236,29 @@ addEventListener("unhandledrejection",function(e){bar("⚠ エラー："+String(
   .mtabs{display:flex;gap:4px} .mtabs button{font:inherit;font-size:10px;letter-spacing:.08em;background:none;border:1px solid rgba(139,92,255,.35);
     color:var(--mute);border-radius:5px;padding:1px 8px;cursor:pointer} .mtabs button.on{color:#1a0716;background:var(--edge);border-color:var(--edge);font-weight:700}
   .pane.month>h3{justify-content:flex-start}
+  /* 流れ（PIPELINE）：判定 → 安全チェック → 量 → 注文 を本物のデータで見せる */
+  .ftabs{display:flex;gap:4px} .ftabs button{font:inherit;font-size:10px;letter-spacing:.08em;background:none;border:1px solid rgba(139,92,255,.35);
+    color:var(--mute);border-radius:5px;padding:1px 8px;cursor:pointer} .ftabs button.on{color:#1a0716;background:var(--edge);border-color:var(--edge);font-weight:700}
+  .pp-hd{display:flex;justify-content:space-between;font-size:10px;color:var(--mute);margin-bottom:5px} .pp-hd b{color:var(--text);font-weight:600}
+  .pp-stg{display:grid;grid-template-columns:1fr 12px 1fr 12px 1fr 12px 1fr;align-items:center;margin-bottom:7px}
+  .pp-st{border:1px solid rgba(139,92,255,.32);border-radius:6px;padding:3px 1px;text-align:center;background:rgba(255,255,255,.02);min-width:0}
+  .pp-st small{display:block;font-size:8px;letter-spacing:.1em;color:var(--mute);white-space:nowrap} .pp-st b{font-size:13px;display:block}
+  .pp-st em{display:block;font-style:normal;font-size:8px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pp-st.act{border-color:var(--edge);box-shadow:0 0 10px rgba(255,95,199,.3)} .pp-st.zero b{color:#6d6385}
+  .pp-ar{position:relative;height:2px;background:rgba(139,92,255,.3)} .pp-ar i{position:absolute;top:-2px;width:6px;height:6px;border-radius:50%;background:var(--edge);animation:ppflow 1.5s linear infinite}
+  @keyframes ppflow{0%{left:-3px;opacity:0}25%{opacity:1}100%{left:calc(100% - 3px);opacity:0}}
+  .pp-row{display:grid;grid-template-columns:30px 1fr auto 40px;gap:6px;align-items:center;padding:4px 4px;border-radius:5px;font-size:11px;transition:background .35s}
+  .pp-row.scan{background:rgba(85,214,255,.09)} .pp-row .sy{font-weight:800}
+  .pp-row small{display:block;font-size:9px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pp-bar{height:6px;border-radius:9px;background:#24193a;position:relative}
+  .pp-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:9px;transition:width .8s}
+  .pp-bar::after{content:"";position:absolute;right:-1px;top:-3px;bottom:-3px;width:2px;border-radius:1px;background:var(--gold)}
+  .pp-row .r{text-align:right;white-space:nowrap;min-width:52px}
+  .chip{font-size:9px;font-weight:800;text-align:center;border-radius:3px;padding:2px 0;white-space:nowrap}
+  .chip.w{color:var(--mute);background:rgba(154,143,176,.12)} .chip.n{color:var(--gold);background:rgba(255,198,92,.15)}
+  .chip.go{color:#07040d;background:var(--up)} .chip.h{color:var(--up);background:rgba(63,242,181,.16)} .chip.o{color:var(--cyan);background:rgba(85,214,255,.14)}
+  .pp-foot{margin-top:6px;font:11px/1.6 -apple-system,"Hiragino Sans",sans-serif;color:var(--mute);border-top:1px dashed rgba(154,143,176,.2);padding-top:5px}
+  .pp-foot b{color:var(--text);font-weight:600}
   .td-head{font-size:12px;line-height:1.6;padding:6px 8px;border-radius:6px;background:rgba(139,92,255,.08);border:1px solid rgba(139,92,255,.25);margin-bottom:8px}
   .td-head b{color:#fff}
   .td-row{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px dashed rgba(154,143,176,.18);font-size:11px}
@@ -290,7 +313,9 @@ addEventListener("unhandledrejection",function(e){bar("⚠ エラー："+String(
   </div>
   <div class="pane candle"><h3 id="cH">CHART<span>1分足</span></h3><div class="fill"><canvas id="cvC"></canvas></div></div>
   <div class="pane room"><h3>BOT ROOM<span id="roomSub">ビット・リプル・ソラ・イーサ・ビーナ</span></h3><div class="fill" style="inset:22px 0 0"><canvas id="cvR"></canvas></div></div>
-  <div class="pane feed"><h3>実況<span>LOG</span></h3><div class="list"><div class="sec">保有中</div><div id="pos"></div><div class="sec">売買</div><div id="log"></div></div></div>
+  <div class="pane feed"><h3><span class="ftabs"><button data-ft="pipe" class="on">流れ</button><button data-ft="log">実況</button></span><span id="ftSub">PIPELINE</span></h3>
+    <div class="list" style="mask-image:none" id="ft_pipe"><div id="pipe"><div class="pp-foot">読み込み中…</div></div></div>
+    <div class="list" id="ft_log" hidden><div class="sec">保有中</div><div id="pos"></div><div class="sec">売買</div><div id="log"></div></div></div>
   <div class="pane equity"><h3>資産の推移<span id="eqSpan">EQUITY</span></h3><div class="fill"><canvas id="cvE"></canvas></div></div>
   <div class="pane verify"><h3>作戦の検証<span id="vfP">過去データ</span></h3><div class="vf">
     <div class="kpi" id="vfK"></div>
@@ -423,7 +448,7 @@ function applyStatus(d){
     mo.state=d.halted?"sleep":d.positions.some(x=>x.pair===p)?"hold":"watch";}
   // 月
   const ms=Object.entries(d.monthly||{}).filter(([,v])=>v.start&&v.end).slice(-6).reverse();
-  renderKpi(d); renderFunnel(d); renderToday(); renderReady();
+  renderKpi(d); renderFunnel(d); renderToday(); renderReady(); renderPipe();
   $("mon").innerHTML="<table>"+ms.map(([k,v])=>{const r=v.end/v.start-1,w=Math.min(60,Math.abs(r)*600);
     return`<tr><td>${k}</td><td><span class="mbar" style="width:${w}px;background:${r>=0?"var(--up)":"var(--down)"}"></span><span class="num ${cls(r)}">${pct(r,1)}</span>${r>=d.target?" ★":""}</td></tr>`}).join("")+"</table>";
 }
@@ -784,9 +809,71 @@ function judge(p){
 async function loadHourly(){
   if(DEMO)return;
   for(const p of PAIRS){try{const d=await(await fetch(`/api/market?pair=${p}&tf=4hour`)).json();if(d.ohlc)S.h1[p]=d.ohlc;}catch(e){}}
-  drawMinis();
+  drawMinis(); renderPipe();
 }
 document.addEventListener("click",e=>{const b=e.target.closest("[data-tf]");if(!b)return;TF=b.dataset.tf;});
+
+/* ================= 流れ（PIPELINE）：ボットの判断の流れを本物のデータで見せる =================
+   ①判定（5銘柄の4時間足）→ ②安全チェック → ③量を決める → ④注文。作り物の数字は出さない */
+let FT=store.get("rb_ft")||"pipe";
+function setFt(t){FT=t;store.set("rb_ft",t);document.querySelectorAll(".ftabs button").forEach(b=>b.classList.toggle("on",b.dataset.ft===t));
+  $("ft_pipe").hidden=t!=="pipe";$("ft_log").hidden=t!=="log";$("ftSub").textContent=t==="pipe"?"PIPELINE":"LOG";if(t==="pipe")renderPipe();}
+document.querySelectorAll(".ftabs button").forEach(b=>b.onclick=()=>{sfx("tap");setFt(b.dataset.ft);}); setFt(FT);
+// 値動きの荒さ（年率）と、買うときの量の倍率：bot/engine.py の signal() と同じ計算
+function sizer(p){
+  const o=S.h1[p]; if(!o||o.length<35)return null; const c=o.slice(0,-1).map(r=>r[4]).slice(-31);
+  const r=c.slice(1).map((v,i)=>v/c[i]-1), m=r.reduce((a,b)=>a+b,0)/r.length;
+  const vol=Math.sqrt(r.reduce((a,b)=>a+(b-m)**2,0)/r.length)*Math.sqrt(365*6);
+  return{vol,size:vol>0?Math.max(.1,Math.min(1,.6/vol)):1};
+}
+function pipeRows(d){
+  const sc=d.scan||{};
+  return PAIRS.map(p=>{
+    const j=judge(p), b=sc[p], live=S.tick[p]?S.tick[p].last:(b&&b.close);
+    const hi=j?j.hi:b&&b.break_level, dist=hi&&live?hi/live-1:null, sz=sizer(p)||(b&&{vol:b.vol,size:b.size});
+    const pos=(d.positions||[]).find(x=>x.pair===p), ord=(d.orders||[]).find(x=>x.pair===p);
+    const st=pos?"h":ord?"o":(j&&j.entry)||(dist!=null&&dist<=0)?"go":dist!=null&&dist<.02?"n":"w";
+    return{p,hi,dist,live,sz,pos,ord,st};
+  });
+}
+function renderPipe(){
+  const d=S.status, el=$("pipe"); if(!el||!d||FT!=="pipe")return;
+  const f=((d.funnel||{})[d.month])||{checked:0,no_setup:0,filtered:{},entered:0};
+  const setups=f.checked-f.no_setup, flt=Object.values(f.filtered||{}).reduce((a,b)=>a+b,0), safe=Math.max(0,setups-flt);
+  const rows=pipeRows(d), held=rows.filter(r=>r.pos).length, wait=rows.filter(r=>r.ord).length;
+  const act=held||wait?3:setups?1:0;
+  const topF=Object.entries(f.filtered||{}).sort((a,b)=>b[1]-a[1])[0];
+  const stg=[["① 判定","SCAN",f.checked,"5銘柄×4時間足"],["② 条件","SETUP",setups,"20日高値を上抜け"],
+             ["③ 安全","CHECK",safe,topF?`見送り ${flt}（${FNAME[topF[0]]||topF[0]}）`:`見送り ${flt}`],["④ 注文","EXEC",f.entered,`保有${held}・指値${wait}`]];
+  const bt=Object.values(d.scan||{})[0], barTs=bt?bt.bar_ts:null;
+  const head=`<div class="pp-hd"><span>今月 ${d.month||""}・最後の判断 <b>${d.updated_at?hm(d.updated_at):"—"}</b>${barTs?`（${hm(barTs)}〜${hm(barTs+BAR4)}の足）`:""}</span><span>次の足まで <b class="num">${cd(Math.ceil(Date.now()/BAR4)*BAR4-Date.now()).slice(0,-3)}</b></span></div>`;
+  const stages=`<div class="pp-stg">`+stg.map((s,i)=>(i?`<div class="pp-ar">${stg[i][2]>0?"<i></i>":""}</div>`:"")+
+    `<div class="pp-st${i===act?" act":""}${s[2]?"":" zero"}"><small>${s[0]}</small><b class="num">${s[2].toLocaleString()}</b><em>${s[3]}</em></div>`).join("")+`</div>`;
+  const lab={h:"保有",o:"指値",go:"突破",n:"接近",w:"監視"};
+  const list=rows.map((r,i)=>{
+    const near=r.dist==null?0:Math.max(.03,Math.min(1,1-r.dist/.15));
+    const right=r.pos?`<span class="num ${cls(r.live/r.pos.entry-1)}">${pct(r.live/r.pos.entry-1,1)}</span>`:
+      r.dist==null?"—":r.dist<=0?`<span class="up">ライン超え</span>`:`あと<b class="num"> +${(r.dist*100).toFixed(1)}%</b>`;
+    const sub=r.pos?`損切り ${fmt(r.pos.stop,r.p)}`:r.ord?`指値 ${fmt(r.ord.limit,r.p)}・〜${hm(r.ord.deadline)}`:
+      r.hi?`買いライン ${fmt(r.hi,r.p)}${r.sz?`・量×${r.sz.size.toFixed(2)}`:""}`:"読み込み中";
+    return`<div class="pp-row" data-i="${i}"><span class="sy" style="color:${COIN[r.p]}">${SYM[r.p]}</span>
+      <div><div class="pp-bar"><i style="width:${(r.pos?100:near*100).toFixed(1)}%;background:${r.st==="n"||r.st==="go"?"var(--gold)":COIN[r.p]};opacity:${r.pos?1:.85}"></i></div><small>${sub}</small></div>
+      <div class="r" style="font-size:10px">${right}</div><span class="chip ${r.st}">${lab[r.st]}</span></div>`;}).join("");
+  const free=rows.filter(r=>!r.pos&&!r.ord&&r.dist!=null).sort((a,b)=>a.dist-b.dist)[0];
+  let foot;
+  if(d.halted)foot=`今月は<b>停止中</b>です（月初から−20%に到達）。翌月に自動で再開します。`;
+  else if(free){const s=free.sz, share=s?s.size/NP:null;
+    foot=`いちばん近いのは <b style="color:${COIN[free.p]}">${NAME[free.p]}</b>：買いラインまで <b>${free.dist<=0?"到達":"+"+(free.dist*100).toFixed(1)+"%"}</b>。`+
+      (s?`買うなら資産の約<b>${(share*100).toFixed(0)}%</b>（値動きの荒さ 年率${Math.round(s.vol*100)}% に合わせて量を調整）。`:"")+
+      (free.dist<=0?`<br>4時間足の終値でラインを超えたら、次の実行で買い判断に進みます。`:"");}
+  else foot=`判断の材料を読み込み中です。`;
+  el.innerHTML=head+stages+list+`<div class="pp-foot">${foot}<br><span style="font-size:10px">${DEMO?"サンプル表示です（実データではありません）。":"表示はすべて実データ（"+(d.mode==="live"?"本番":"仮想売買")+"の記録と bitbank の価格）。"}利益を保証するものではありません。</span></div>`;
+  S.ppN=rows.length;
+}
+// 走査の光：判定の順番に1銘柄ずつ光らせる（描き直さずに class だけ切り替える）
+S.ppI=0; setInterval(()=>{if(FT!=="pipe"||document.hidden)return;const rs=document.querySelectorAll("#pipe .pp-row");if(!rs.length)return;
+  rs.forEach(r=>r.classList.remove("scan"));rs[S.ppI%rs.length].classList.add("scan");S.ppI++;},900);
+setInterval(renderPipe,10000);
 
 function drawCandles(){
   const[W,H]=CC.fit(),x=CC.x; x.clearRect(0,0,W,H);
@@ -900,7 +987,7 @@ $("hb").onclick=e=>{e.stopPropagation();const d=S.status,p=$("hbp");if(p.classLi
   p.innerHTML=`<b>ボットの心拍</b><br>最後に動いた時刻：<b>${new Date(d.updated_at).toLocaleString("ja-JP",{timeZone:"Asia/Tokyo",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})}</b>（${ago(age)}）<br>
   次の4時間足の確定まで：<b>${cd(Math.ceil(Date.now()/BAR4)*BAR4-Date.now())}</b><br>
   後追いで処理した足：<b>${(d.catchup_bars||0).toLocaleString()}本</b>（通算）<br>
-  <span style="color:var(--mute);font-size:10px">画面の版 2026-11-26 15:00</span><br>
+  <span style="color:var(--mute);font-size:10px">画面の版 2026-11-29 流れ</span><br>
   <span style="color:var(--mute);font-size:11px">GitHubの定期実行は遅れることがあります。遅れても飛ばした足をさかのぼって判断するので、8時間以内なら心配いりません。${age>=14*36e5?'<br><span class="down">⚠ 長く動いていません。GitHubのActions画面を確認してください。</span>':""}</span>`;}};
 document.addEventListener("click",e=>{if(!e.target.closest("#hbp"))$("hbp").classList.remove("show");});
 setInterval(heartbeat,1000);
