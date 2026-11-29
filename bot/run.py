@@ -102,6 +102,7 @@ def main():
     if os.environ.get("ROOT_BOT_NOTIFY", "yes") == "yes":
         newsalert.run(state, now)      # 大事なニュースの通知（既読の印を同じ保存に入れるため、保存の前に）
         daily.run(state, summary, now)  # 毎晩のまとめ（1日1回）
+        notify.near_alerts(state)       # 買いラインに近づいた銘柄を1回だけ知らせる
     save(state, summary, market)
     if os.environ.get("ROOT_BOT_NOTIFY", "yes") == "yes":
         notify.trades([t for t in state["trades"] if t["ts"] > before["last_ts"]], state["mode"], summary["equity"])

@@ -248,7 +248,7 @@ addEventListener("unhandledrejection",function(e){bar("⚠ エラー："+String(
   .pp-ar{position:relative;height:2px;background:rgba(139,92,255,.3)} .pp-ar i{position:absolute;top:-2px;width:6px;height:6px;border-radius:50%;background:var(--edge);animation:ppflow 1.5s linear infinite}
   @keyframes ppflow{0%{left:-3px;opacity:0}25%{opacity:1}100%{left:calc(100% - 3px);opacity:0}}
   .pp-row{display:grid;grid-template-columns:30px 1fr auto 40px;gap:6px;align-items:center;padding:4px 4px;border-radius:5px;font-size:11px;transition:background .35s}
-  .pp-row.scan{background:rgba(85,214,255,.09)} .pp-row .sy{font-weight:800}
+  .pp-row.scan{background:rgba(85,214,255,.09)} .pp-row{cursor:pointer} .pp-row:active{transform:scale(.98)} .pp-row .sy{font-weight:800}
   .pp-row small{display:block;font-size:9px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .pp-bar{height:6px;border-radius:9px;background:#24193a;position:relative}
   .pp-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:9px;transition:width .8s}
@@ -256,7 +256,7 @@ addEventListener("unhandledrejection",function(e){bar("⚠ エラー："+String(
   .pp-row .r{text-align:right;white-space:nowrap;min-width:52px}
   .chip{font-size:9px;font-weight:800;text-align:center;border-radius:3px;padding:2px 0;white-space:nowrap}
   .chip.w{color:var(--mute);background:rgba(154,143,176,.12)} .chip.n{color:var(--gold);background:rgba(255,198,92,.15)}
-  .chip.go{color:#07040d;background:var(--up)} .chip.h{color:var(--up);background:rgba(63,242,181,.16)} .chip.o{color:var(--cyan);background:rgba(85,214,255,.14)}
+  .chip.go{color:#07040d;background:var(--up)} .chip.x{color:#07040d;background:var(--gold)} .chip.h{color:var(--up);background:rgba(63,242,181,.16)} .chip.o{color:var(--cyan);background:rgba(85,214,255,.14)}
   .pp-foot{margin-top:6px;font:11px/1.6 -apple-system,"Hiragino Sans",sans-serif;color:var(--mute);border-top:1px dashed rgba(154,143,176,.2);padding-top:5px}
   .pp-foot b{color:var(--text);font-weight:600}
   .td-head{font-size:12px;line-height:1.6;padding:6px 8px;border-radius:6px;background:rgba(139,92,255,.08);border:1px solid rgba(139,92,255,.25);margin-bottom:8px}
@@ -347,11 +347,11 @@ addEventListener("unhandledrejection",function(e){bar("⚠ エラー："+String(
   </ol>
   <p style="font-size:11px;color:var(--mute)">終わったらClaudeに「通知テスト」と伝えると、テスト通知を送ります。</p>
   <button class="x2" id="ntX">閉じる</button></div></div>
-<div class="news" id="news"><div class="card"><div class="ver">ROOT BOT v3</div><h2>新しくなりました</h2><ul>
-  <li><span>⏩</span><b>見逃さない</b><small>実行が遅れても、飛ばした4時間足をさかのぼって全部判断します（取引に「後追い」と表示）</small></li>
-  <li><span>🛡️</span><b>損切りを取引所に置く</b><small>本番では取引所が損切りを見張るので、ボットが止まっても守れます</small></li>
-  <li><span>💓</span><b>ボットの心拍</b><small>右上の丸で、ボットが最後に動いた時刻と次の判断までの時間がわかります</small></li>
-  <li><span>🧪</span><b>作戦の検証を新しく</b><small>今の作戦で過去データを検証し直した成績を「作戦の検証」に表示</small></li>
+<div class="news" id="news"><div class="card"><div class="ver">ROOT BOT v3.1</div><h2>新しくなりました</h2><ul>
+  <li><span>🔀</span><b>「流れ」タブ</b><small>判定 → 条件 → 安全 → 注文。ボットがどこまで進んだかと、5銘柄の「買いラインまであと何%」を実データで表示。タップでその銘柄のチャートへ</small></li>
+  <li><span>🎯</span><b>接近のお知らせ</b><small>買いラインまで2%以内に近づいた銘柄を、スマホに1回だけ通知します</small></li>
+  <li><span>📏</span><b>言い方をそろえました</b><small>ラインを超えても、4時間足の終値で確定するまでは「確定待ち」と表示</small></li>
+  <li><span>🧪</span><b>5銘柄で検証し直し</b><small>ソラナ・BNBを含む今の設定で11/28まで計算し直しました。成績は前回と同じでした</small></li>
 </ul><button id="newsX">OK</button></div></div>
 <div class="banner" id="ban"><b id="banK"></b><div class="num" id="banV"></div><small id="banS"></small></div>
 <div class="demo" id="demo" hidden>サンプル映像（実データではありません）</div>
@@ -374,6 +374,8 @@ const fmt=(v,p)=>v==null?"—":"¥"+(p==="xrp_jpy"?v.toFixed(3):p==="sol_jpy"?v.
 const yen=v=>(v<0?"−¥":"¥")+Math.abs(Math.round(v)).toLocaleString("ja-JP");
 const pct=(v,d=2)=>v==null||isNaN(v)?"—":(v>=0?"+":"")+(v*100).toFixed(d)+"%";
 const cls=v=>v>0?"up":v<0?"down":"";
+// 買いラインまでの距離の言い方をそろえる（超えていても、4時間足の終値で確定するまでは「確定待ち」）
+const gapTxt=(d,short)=>d==null||isNaN(d)?"—":d<=0?(short?"ライン超え":"ライン超え（終値で確定待ち）"):(short?"あと+":"あと +")+(d*100).toFixed(1)+"%";
 const hm=ts=>new Date(ts).toLocaleTimeString("ja-JP",{timeZone:"Asia/Tokyo",hour:"2-digit",minute:"2-digit"});
 const S={tick:{},shown:{},ohlc:{},hist:{},status:null,seen:0,eqShown:0,focus:0,focusAt:0,mood:{},ax:{}};
 PAIRS.forEach(p=>{S.mood[p]={state:"watch",until:0};S.hist[p]=[];});
@@ -780,7 +782,7 @@ function drawBot(x,p,cx,base,u,now,i){
   if(bs.streak>=2){x.font=`bold ${fs*.75}px "Hiragino Sans",sans-serif`;x.fillStyle="#ffc65c";x.fillText(`${bs.streak}連勝中`,cx,base+u*6.8);}
   // 吹き出し
   let hp="保有中"; const hpos=S.status&&S.status.positions.find(q=>q.pair===p); if(hpos&&S.shown[p])hp="保有 "+pct(S.shown[p]/hpos.entry-1,1);
-  const jd=judge(p); let wt=jd?(jd.entry?"買い時！":(S.narrowR?"あと":"上抜けまで")+pct(jd.dist,1)):null;
+  const jd=judge(p); let wt=jd?(jd.entry?"買い時！":gapTxt(jd.dist,true)):null;
   const rj=S.status&&S.status.last_reject&&S.status.last_reject[p]; if(rj&&Date.now()-rj.ts<36e5)wt=S.narrowR?"見送り":"見送り："+rj.reason.split("（")[0];
   const ord=S.status&&(S.status.orders||[]).find(o=>o.pair===p); if(ord)wt="指値で待機";
   let say={buy:"買った！",win:"利確！",lose:"損切り…",sleep:"Zzz",hold:hp,watch:wt}[st];
@@ -832,7 +834,7 @@ function pipeRows(d){
     const j=judge(p), b=sc[p], live=S.tick[p]?S.tick[p].last:(b&&b.close);
     const hi=j?j.hi:b&&b.break_level, dist=hi&&live?hi/live-1:null, sz=sizer(p)||(b&&{vol:b.vol,size:b.size});
     const pos=(d.positions||[]).find(x=>x.pair===p), ord=(d.orders||[]).find(x=>x.pair===p);
-    const st=pos?"h":ord?"o":(j&&j.entry)||(dist!=null&&dist<=0)?"go":dist!=null&&dist<.02?"n":"w";
+    const st=pos?"h":ord?"o":(j&&j.entry)?"go":dist!=null&&dist<=0?"x":dist!=null&&dist<.02?"n":"w";
     return{p,hi,dist,live,sz,pos,ord,st};
   });
 }
@@ -849,21 +851,21 @@ function renderPipe(){
   const head=`<div class="pp-hd"><span>今月 ${d.month||""}・最後の判断 <b>${d.updated_at?hm(d.updated_at):"—"}</b>${barTs?`（${hm(barTs)}〜${hm(barTs+BAR4)}の足）`:""}</span><span>次の足まで <b class="num">${cd(Math.ceil(Date.now()/BAR4)*BAR4-Date.now()).slice(0,-3)}</b></span></div>`;
   const stages=`<div class="pp-stg">`+stg.map((s,i)=>(i?`<div class="pp-ar">${stg[i][2]>0?"<i></i>":""}</div>`:"")+
     `<div class="pp-st${i===act?" act":""}${s[2]?"":" zero"}"><small>${s[0]}</small><b class="num">${s[2].toLocaleString()}</b><em>${s[3]}</em></div>`).join("")+`</div>`;
-  const lab={h:"保有",o:"指値",go:"突破",n:"接近",w:"監視"};
+  const lab={h:"保有",o:"指値",go:"条件OK",x:"超え",n:"接近",w:"監視"};
   const list=rows.map((r,i)=>{
     const near=r.dist==null?0:Math.max(.03,Math.min(1,1-r.dist/.15));
     const right=r.pos?`<span class="num ${cls(r.live/r.pos.entry-1)}">${pct(r.live/r.pos.entry-1,1)}</span>`:
-      r.dist==null?"—":r.dist<=0?`<span class="up">ライン超え</span>`:`あと<b class="num"> +${(r.dist*100).toFixed(1)}%</b>`;
+      r.dist==null?"—":r.st==="go"?`<span class="up">次の判断で買い</span>`:r.dist<=0?`<span class="gold">確定待ち</span>`:`あと<b class="num"> +${(r.dist*100).toFixed(1)}%</b>`;
     const sub=r.pos?`損切り ${fmt(r.pos.stop,r.p)}`:r.ord?`指値 ${fmt(r.ord.limit,r.p)}・〜${hm(r.ord.deadline)}`:
       r.hi?`買いライン ${fmt(r.hi,r.p)}${r.sz?`・量×${r.sz.size.toFixed(2)}`:""}`:"読み込み中";
-    return`<div class="pp-row" data-i="${i}"><span class="sy" style="color:${COIN[r.p]}">${SYM[r.p]}</span>
-      <div><div class="pp-bar"><i style="width:${(r.pos?100:near*100).toFixed(1)}%;background:${r.st==="n"||r.st==="go"?"var(--gold)":COIN[r.p]};opacity:${r.pos?1:.85}"></i></div><small>${sub}</small></div>
+    return`<div class="pp-row" data-p="${r.p}" title="タップでチャート"><span class="sy" style="color:${COIN[r.p]}">${SYM[r.p]}</span>
+      <div><div class="pp-bar"><i style="width:${(r.pos?100:near*100).toFixed(1)}%;background:${r.st==="n"||r.st==="x"||r.st==="go"?"var(--gold)":COIN[r.p]};opacity:${r.pos?1:.85}"></i></div><small>${sub}</small></div>
       <div class="r" style="font-size:10px">${right}</div><span class="chip ${r.st}">${lab[r.st]}</span></div>`;}).join("");
   const free=rows.filter(r=>!r.pos&&!r.ord&&r.dist!=null).sort((a,b)=>a.dist-b.dist)[0];
   let foot;
   if(d.halted)foot=`今月は<b>停止中</b>です（月初から−20%に到達）。翌月に自動で再開します。`;
   else if(free){const s=free.sz, share=s?s.size/NP:null;
-    foot=`いちばん近いのは <b style="color:${COIN[free.p]}">${NAME[free.p]}</b>：買いラインまで <b>${free.dist<=0?"到達":"+"+(free.dist*100).toFixed(1)+"%"}</b>。`+
+    foot=`いちばん近いのは <b style="color:${COIN[free.p]}">${NAME[free.p]}</b>：買いラインまで <b>${gapTxt(free.dist)}</b>。`+
       (s?`買うなら資産の約<b>${(share*100).toFixed(0)}%</b>（値動きの荒さ 年率${Math.round(s.vol*100)}% に合わせて量を調整）。`:"")+
       (free.dist<=0?`<br>4時間足の終値でラインを超えたら、次の実行で買い判断に進みます。`:"");}
   else foot=`判断の材料を読み込み中です。`;
@@ -871,6 +873,9 @@ function renderPipe(){
   S.ppN=rows.length;
 }
 // 走査の光：判定の順番に1銘柄ずつ光らせる（描き直さずに class だけ切り替える）
+$("pipe").addEventListener("click",e=>{const r=e.target.closest(".pp-row");if(!r)return;const i=PAIRS.indexOf(r.dataset.p);if(i<0)return;
+  S.focus=i;S.focusAt=performance.now()+45000;markSel();loadMarket(true);sfx("tap");
+  if(innerWidth<innerHeight)document.querySelector(".candle").scrollIntoView({behavior:"smooth",block:"center"});});
 S.ppI=0; setInterval(()=>{if(FT!=="pipe"||document.hidden)return;const rs=document.querySelectorAll("#pipe .pp-row");if(!rs.length)return;
   rs.forEach(r=>r.classList.remove("scan"));rs[S.ppI%rs.length].classList.add("scan");S.ppI++;},900);
 setInterval(renderPipe,10000);
@@ -939,7 +944,7 @@ function drawCandles(){
   if(pos){const exitLv=Math.max(pos.stop,j.lo);title=j.exit?"▼ 手じまいシグナル":"● 保有継続";tcol=j.exit?"#ff5577":"#ffc65c";
     line2=`手じまいライン ${fmt(exitLv,p)}（今より ${pct(exitLv/live-1,1)}）`;}
   else if(j.entry){title="▲ 買いシグナル点灯（20日高値を上抜け）";tcol="#3ff2b5";line2=`上抜けた高値 ${fmt(j.hi,p)}`;}
-  else{title=j.dist<0.02?`もうすぐ：上抜けまで あと ${pct(j.dist,1)}`:`様子見：上抜けまで あと ${pct(j.dist,1)}`;tcol=j.dist<0.02?"#ffc65c":"#9a8fb0";
+  else{title=j.dist<=0?`ライン超え：4時間足の終値で確定待ち`:j.dist<0.02?`もうすぐ：買いラインまで ${gapTxt(j.dist)}`:`様子見：買いラインまで ${gapTxt(j.dist)}`;tcol=j.dist<0.02?"#ffc65c":"#9a8fb0";
     line2=`買いライン ${fmt(j.hi,p)}（20日高値）・手じまいライン ${fmt(j.lo,p)}`;}
   x.fillStyle="rgba(10,6,18,.6)";x.strokeStyle=tcol+"88";rr(x,0.5,sigTop,W-R-1,sigH,5);x.fill();x.stroke();
   x.font="bold 11px ui-monospace,'Hiragino Sans',sans-serif";x.fillStyle=tcol;x.fillText(title,8,sigTop+15);
@@ -1027,9 +1032,9 @@ function drawBacktest(){
 addEventListener("resize",()=>drawBacktest());
 loadBacktest(); setInterval(loadBacktest,30*60000);
 
-(()=>{ if(store.get("rb_news")==="v3"||new URLSearchParams(location.search).has("tv"))return;
+(()=>{ if(store.get("rb_news")==="v3.1"||new URLSearchParams(location.search).has("tv"))return;
   setTimeout(()=>$("news").classList.add("show"),900);
-  $("newsX").onclick=()=>{$("news").classList.remove("show");store.set("rb_news","v3");};})();
+  $("newsX").onclick=()=>{$("news").classList.remove("show");store.set("rb_news","v3.1");};})();
 
 /* ================= 成績パネルのタブ（成績・今日・本番準備） ================= */
 let MT=store.get("rb_mt")||"stats";
@@ -1051,7 +1056,7 @@ function renderToday(){
   else if(tr.length)say=`この24時間で<b>${tr.length}回</b>売買しました`+(sells.length?`（決済の損益 <b class="${cls(pnl)}">${pnl>=0?"+":""}${yen(pnl)}</b>）`:"")+"。";
   else say="この24時間は<b>売買なし</b>。買う条件がそろうのを待っています。";
   if(d.positions.length)say+=` いま<b>${d.positions.map(q=>SYM[q.pair]).join("・")}</b>を保有中。`;
-  else if(near)say+=` いちばん近いのは<b>${SYM[near.p]}</b>（上抜けまで ${pct(near.j.dist,1)}）。`;
+  else if(near)say+=` いちばん近いのは<b>${SYM[near.p]}</b>（買いラインまで ${gapTxt(near.j.dist)}）。`;
   const row=(k,v)=>`<div class="td-row"><span>${k}</span><span class="num">${v}</span></div>`;
   $("today").innerHTML=`<div class="td-head">${say}</div>`+
     row("総資産（24時間の増減）",`${yen(d.equity)}　<span class="${cls(ch)}">${ch>=0?"+":""}${yen(ch)}（${pct(chp)}）</span>`)+
@@ -1164,7 +1169,7 @@ function sayLines(){
   else if(d.positions.length)L.push(`📈 <b>${d.positions.map(q=>SYM[q.pair]).join("・")}</b> を保有中。損切りは取引所が見張っています`);
   else L.push("👀 いまは<b>様子見</b>。買う条件がそろうのを待っています");
   const near=PAIRS.map(p=>({p,j:judge(p)})).filter(x=>x.j&&!d.positions.some(q=>q.pair===x.p)).sort((a,b)=>a.j.dist-b.j.dist)[0];
-  if(near)L.push(near.j.entry?`🚀 <b>${NAME[near.p]}</b> が買いの条件に！`:`🎯 いちばん近いのは <b>${NAME[near.p]}</b>（上抜けまで ${pct(near.j.dist,1)}）`);
+  if(near)L.push(near.j.entry?`🚀 <b>${NAME[near.p]}</b> が買いの条件に！`:`🎯 いちばん近いのは <b>${NAME[near.p]}</b>（買いラインまで ${gapTxt(near.j.dist)}）`);
   (d.orders||[]).forEach(o=>L.push(`⏳ <b>${NAME[o.pair]}</b> を指値 ${fmt(o.limit,o.pair)} で待っています`));
   L.push(`⏱ 次の4時間足の確定まで <b>${next}</b>`);
   if(S.fng&&S.fng.value!=null){const m=S.fng,dv=m.yesterday!=null?m.value-m.yesterday:0;
@@ -1233,7 +1238,7 @@ function chatter(){
   const ch=t?t.last/t.open-1:0, jd=judge(p);
   if(S.status.halted)text="おやすみ中…Zzz";
   else if(jd&&jd.entry)text="買いの条件！";
-  else if(jd&&jd.dist<.03&&Math.random()<.6)text=`あと${pct(jd.dist,1)}で買い！`;
+  else if(jd&&jd.dist<.03&&Math.random()<.6)text=jd.dist<=0?"ライン超え！確定待ち":`あと${(jd.dist*100).toFixed(1)}%で買いライン！`;
   else if(Math.abs(ch)>.02&&Math.random()<.6)text=(ch>0?LINES.up(p):LINES.down(p))[Math.floor(Math.random()*3)];
   else text=LINES.idle[Math.floor(Math.random()*LINES.idle.length)];
   botAct(p,"jump",text,ch<-.03?false:undefined); if(ch<-.03){S.fx[p]={kind:"sad",until:performance.now()+2200,len:2200};sfx("talk");}
@@ -1251,7 +1256,7 @@ $("cvR").addEventListener("click",e=>{
   if(Math.abs(BX(best)-fx)>.1)return;
   const p=PAIRS[best], bs=botStats(p), lv=level(p).lv, t=S.tick[p], ch=t?t.last/t.open-1:0;
   const opts=[`${CHAR[p].name}だよ！Lv.${lv}`, t?`${fmt(t.last,p)}（24h ${pct(ch,1)}）`:"よろしく！", bs.trades?`通算${bs.wins}勝${bs.trades-bs.wins}敗`:"まだ取引なし",
-    judge(p)?`上抜けまで${pct(judge(p).dist,1)}`:"見張ってるよ"];
+    judge(p)?`買いラインまで${gapTxt(judge(p).dist,true).replace("あと","")}`:"見張ってるよ"];
   botAct(p,"jump",opts[Math.floor(Math.random()*opts.length)]);
   S.focus=best; S.focusAt=performance.now()+45000; markSel(); loadMarket(true);
 });

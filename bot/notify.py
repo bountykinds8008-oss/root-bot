@@ -59,3 +59,31 @@ def events(before, state, summary):
     if summary["defensive"] and not before.get("defensive"):
         send(f"🎯 今月の目標 +{C.MONTHLY_TARGET:.0%} を達成{tag}", f"ここからは守りモード（買う量を半分）で運用します。\n総資産 {yen(summary['equity'])}",
              tags=["tada"], priority=4)
+
+
+NEAR_ON = 0.02    # 買いラインまで2%以内に近づいたら知らせる
+NEAR_OFF = 0.04   # 4%以上離れたら「知らせ済み」を解除（何度も鳴らさないため）
+
+
+def near_alerts(state, send_fn=None):
+    """買いライン（20日高値）に近づいた銘柄を1回だけ知らせる。知らせた銘柄は state["near_alerted"] に記録。"""
+    send_fn = send_fn or send
+    tag = "（仮想）" if state.get("mode") == "paper" else ""
+    done = state.setdefault("near_alerted", {})
+    sent = []
+    for pair, s in (state.get("scan") or {}).items():
+        gap = s.get("gap")
+        if gap is None:
+            continue
+        if gap >= NEAR_OFF:
+            done.pop(pair, None)
+            continue
+        busy = pair in state.get("positions", {}) or pair in state.get("orders", {})
+        if gap <= NEAR_ON and not busy and not done.get(pair):
+            done[pair] = True
+            sym = NAMES.get(pair, pair)
+            msg = ("4時間足の終値で買いラインを超えました。次の判断で買いに進みます。" if gap <= 0 else
+                   f"買いライン {price(pair, s['break_level'])} まで あと +{gap * 100:.1f}%（終値 {price(pair, s['close'])}）")
+            send_fn(f"🎯 {sym} が買いラインに接近{tag}", msg + "\n画面の「流れ」で確認できます。", tags=["dart"], priority=3)
+            sent.append(pair)
+    return sent
