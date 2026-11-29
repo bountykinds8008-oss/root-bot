@@ -43,6 +43,7 @@ def save(state, summary, market):
         "monthly": state["monthly"], "log": state["log"][-30:],
         "bot_stats": state.get("bot_stats", {}),
         "funnel": state.get("funnel", {}), "last_reject": state.get("last_reject", {}),
+        "scan": state.get("scan", {}),                     # 銘柄ごとの買いライン（20日高値）までの距離
         "catchup_bars": state.get("catchup_bars", 0),   # 実行の遅れで後追い処理した足の数（通算）
         "version": "v3",
         "runs": state.get("runs", [])[-200:],               # 実行した時刻（今日の振り返り用）

@@ -125,6 +125,13 @@ def step(state, broker, market, now_ms):
         else:
             todo = [i for i, b in enumerate(bars) if b[5] > last_done]
         state["last_bar_ts"][pair] = bars[-1][5]
+        # 画面・日次レポート用：最新の確定足での「買いラインまでの距離」を残す（売買判断には使わない）
+        snap = signal(bars)
+        if snap:
+            state.setdefault("scan", {})[pair] = {
+                "bar_ts": bars[-1][5], "close": snap["close"], "break_level": snap["break_level"],
+                "exit_level": snap["exit_level"], "atr": snap["atr"], "vol": snap["vol"], "size": snap["size"],
+                "gap": snap["break_level"] / snap["close"] - 1 if snap["close"] else None}
         if len(todo) > 1:
             state["catchup_bars"] = state.get("catchup_bars", 0) + len(todo) - 1
 

@@ -100,3 +100,14 @@ class EngineTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ScanSnapshotTest(unittest.TestCase):
+    def test_scan_records_distance_to_buy_line(self):
+        # 画面・レポート用の「買いラインまでの距離」が全銘柄ぶん残ること（売買の結果は変えない）
+        st = run(data_from(lambda i, p, r: p * (1 + r.gauss(0, 0.004))))
+        self.assertEqual(set(st["scan"]), set(C.PAIRS))
+        for v in st["scan"].values():
+            self.assertGreater(v["break_level"], 0)
+            self.assertAlmostEqual(v["gap"], v["break_level"] / v["close"] - 1)
+            self.assertTrue(0.1 <= v["size"] <= 1.0)
