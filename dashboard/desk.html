@@ -187,7 +187,7 @@ addEventListener("unhandledrejection",function(e){bar("⚠ エラー："+String(
     #tile_eth_jpy,#tile_bnb_jpy{grid-column:span 3!important}
     #desk{position:static;padding:max(8px,env(safe-area-inset-top)) 7px 10px;gap:6px;
       grid-template-columns:1fr;
-      grid-template-rows:auto auto calc(41dvh) calc(37dvh) 380px 250px 290px 360px;
+      grid-template-rows:auto auto calc(41dvh) calc(37dvh) 380px 250px 470px 360px;
       grid-template-areas:"bar" "tiles" "room" "candle" "feed" "equity" "verify" "month"}
     .hb .t2{display:none}
     .say{order:0;grid-column:1/-1} .nbar{order:0}
@@ -328,6 +328,15 @@ addEventListener("unhandledrejection",function(e){bar("⚠ エラー："+String(
   .nw-cmp .vs{font:800 10px ui-monospace,monospace;color:var(--mute)}
   .nw-cmp .r{grid-column:1/-1;border-top:1px dashed rgba(154,143,176,.25);padding-top:6px;margin-top:2px}
   .nw-cmp .r b{font-size:14px;color:#fff} .nw-cmp.good .r b{color:var(--up)}
+  .vg{display:grid;grid-template-columns:repeat(3,1fr);gap:5px} .vg .vh{grid-column:1/-1;font-size:10.5px;color:var(--mute);letter-spacing:.04em}
+  .vg .g{display:grid;grid-template-columns:22px 1fr;grid-template-rows:auto auto;gap:8px;align-items:center;padding:6px 9px;border-radius:9px;background:rgba(255,255,255,.03);border:1px solid rgba(139,92,255,.22)}
+  .vg .g i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:800 13px/1 -apple-system,sans-serif;font-style:normal}
+  .vg .g.ok i{background:rgba(63,242,181,.18);color:var(--up)} .vg .g.ng i{background:rgba(255,85,119,.18);color:var(--down)} .vg .g.mid i{background:rgba(255,198,92,.18);color:var(--gold)}
+  .vg .g.ok{border-color:rgba(63,242,181,.35)} .vg .g.mid{border-color:rgba(255,198,92,.35)} .vg .g.ng{border-color:rgba(255,85,119,.35)}
+  .vg .g{grid-template-columns:22px 1fr auto!important;grid-template-rows:auto!important;padding:4px 8px} .vg .g>div{grid-column:2!important} .vg .g i{grid-column:1;grid-row:1} .vg .g em{grid-column:3!important}
+  .vg .g small,.vg .vh,.vg .pf{display:none!important} .vg .g b{font-size:11px!important} .vg .g i{width:18px!important;height:18px!important;font-size:11px!important}
+  .vg .g b{display:block;font-size:12px;color:#fff;font-family:-apple-system,"Hiragino Sans",sans-serif} .vg .g small{display:block;font-size:9.5px;color:var(--mute);line-height:1.45;font-family:-apple-system,"Hiragino Sans",sans-serif}
+  .vg .g em{font-style:normal;font-weight:800;font-size:13px;white-space:nowrap} .vg .g.ok em{color:var(--up)} .vg .g.mid em{color:var(--gold)} .vg .g.ng em{color:var(--down)}
   .nw-ft{font-size:10.5px;color:var(--mute);line-height:1.6} .nw-ft b{color:var(--text);font-weight:600}
   body.tv .now{font-size:min(1.2vw,17px)} body.tv .nw-tt b{font-size:min(1.6vw,24px)} body.tv .nw-tt small,body.tv .nw-ft{font-size:min(1.05vw,15px)}
   body.tv .nw-c .t{font-size:min(1.2vw,17px)} body.tv .nw-c .l{font-size:min(.85vw,12px)} body.tv .nw-g{height:min(.9vw,12px)}
@@ -340,6 +349,9 @@ addEventListener("unhandledrejection",function(e){bar("⚠ エラー："+String(
     .now .nw-c .l small{display:inline} .now .nw-c .l .m{display:inline}
     .nw-g{height:9px;margin:7px 0 4px}
     .now .nw-ft .hint{display:inline}
+    .vg{grid-template-columns:1fr;gap:6px;margin-bottom:4px}
+    .vg .g small,.vg .vh{display:block!important} .vg .pf{display:inline!important} .vg .g{padding:6px 9px} .vg .g b{font-size:12px!important} .vg .g i{width:22px!important;height:22px!important;font-size:13px!important}
+    .vg .g{grid-template-columns:24px 1fr auto;grid-template-rows:auto} .vg .g>div{grid-column:2} .vg .g em{grid-column:3}
     .nw-cmp{margin:4px 0 8px} .nw-cmp .a b{font-size:20px} .nw-cmp .r b{font-size:16px}
     .tile .g{font-size:9px}
   }
@@ -366,8 +378,9 @@ addEventListener("unhandledrejection",function(e){bar("⚠ エラー："+String(
   <div class="pane feed"><h3><span class="ftabs"><button data-ft="pipe" class="on">流れ</button><button data-ft="log">実況</button></span><span id="ftSub">PIPELINE</span></h3>
     <div class="list" style="mask-image:none" id="ft_pipe"><div id="pipe"><div class="pp-foot">読み込み中…</div></div></div>
     <div class="list" id="ft_log" hidden><div class="sec">保有中</div><div id="pos"></div><div class="sec">売買</div><div id="log"></div></div></div>
-  <div class="pane equity"><h3>資産の推移<span style="color:var(--mute);letter-spacing:0;text-transform:none">（ボットと、持っていた場合）</span><span id="eqSpan">EQUITY</span></h3><div class="fill"><canvas id="cvE"></canvas></div></div>
-  <div class="pane verify"><h3>作戦の検証<span id="vfP">過去データ</span></h3><div class="vf">
+  <div class="pane equity"><h3><b style="font-weight:700">資産の推移<small style="color:var(--mute);letter-spacing:0;font-size:inherit;font-weight:400">（ボットと、持っていた場合）</small></b><span id="eqSpan">EQUITY</span></h3><div class="fill"><canvas id="cvE"></canvas></div></div>
+  <div class="pane verify"><h3><b style="font-weight:700">作戦の検証<small style="color:var(--mute);letter-spacing:0;font-size:inherit;font-weight:400">（目標とくらべて）</small></b><span id="vfP">過去データ</span></h3><div class="vf">
+    <div class="vg" id="vfG"></div>
     <div class="kpi" id="vfK"></div>
     <div class="cv"><canvas id="cvV"></canvas></div>
     <div class="mstrip" id="vfM"></div>
@@ -397,10 +410,10 @@ addEventListener("unhandledrejection",function(e){bar("⚠ エラー："+String(
   </ol>
   <p style="font-size:11px;color:var(--mute)">終わったらClaudeに「通知テスト」と伝えると、テスト通知を送ります。</p>
   <button class="x2" id="ntX">閉じる</button></div></div>
-<div class="news" id="news"><div class="card"><div class="ver">ROOT BOT v3.3</div><h2>新しくなりました</h2><ul>
-  <li><span>🛡️</span><b>「待ったおかげで」がわかる</b><small>ボットが動き始めた日から、同じ元手で5コインをただ持っていた場合と比べて、いくら損を避けられたかを表示</small></li>
-  <li><span>📈</span><b>資産の推移が2本線に</b><small>ピンク＝ボット、点線＝5コインを持っていた場合。元手の線つき</small></li>
-  <li><span>⏳</span><b>「いまの判断」カード</b><small>なぜ待っているのか、5銘柄が買いラインまであと何%かを、画面の上でひと目で</small></li>
+<div class="news" id="news"><div class="card"><div class="ver">ROOT BOT v3.4</div><h2>新しくなりました</h2><ul>
+  <li><span>🎯</span><b>作戦の検証を「目標とくらべて」に</b><small>過去のデータで試した結果を、月+5%の目標・月−20%までの約束と並べて ○△× で表示</small></li>
+  <li><span>📊</span><b>最高の月・最悪の月</b><small>数字の並びを、いちばん良かった月・悪かった月がわかる形に変えました</small></li>
+  <li><span>🛡️</span><b>（v3.3）待ったおかげで</b><small>5コインをただ持っていた場合との比較は、上の「いまの判断」カードにあります</small></li>
 </ul><button id="newsX">OK</button></div></div>
 <div class="banner" id="ban"><b id="banK"></b><div class="num" id="banV"></div><small id="banS"></small></div>
 <div class="demo" id="demo" hidden>サンプル映像（実データではありません）</div>
@@ -1139,8 +1152,16 @@ async function loadBacktest(){
 function renderBacktest(){
   const b=S.bt; if(!b||b.end==null)return;
   const cell=(k,v,c="")=>`<div><small>${k}</small><b class="num ${c}">${v}</b></div>`;
-  $("vfK").innerHTML=cell("通算",pct(b.total_return,1),cls(b.total_return))+cell("最大の落込",pct(b.max_drawdown,1),"down")+
-    cell("勝率",b.win_rate!=null?Math.round(b.win_rate*100)+"%":"—")+cell("+5%の月",`${b.months_hit_target}/${b.months.length}`,"gold");
+  const rs=b.months.map(m=>m.return), n=rs.length, worst=Math.min(...rs), best=Math.max(...rs);
+  const avg=Math.pow(1+b.total_return,1/n)-1, wM=b.months[rs.indexOf(worst)].month, hit=b.months_hit_target;
+  const mm=t=>{const[y,m]=t.split("-");return`${y.slice(2)}年${+m}月`;};
+  const goal=(ok,mid,t,v,sub)=>`<div class="g ${ok?"ok":mid?"mid":"ng"}"><i>${ok?"○":mid?"△":"×"}</i><div><b>${t}</b><small>${sub}</small></div><em class="num">${v}</em></div>`;
+  $("vfG").innerHTML=`<div class="vh">この作戦を過去${n}か月で試したら</div>`+
+    goal(hit/n>=.5,hit>0,"<span class=pf>目標：</span>月+5%",`${hit}/${n}か月`,`届いた月は${Math.round(hit/n*100)}%。1か月あたり平均 ${pct(avg,1)}`)+
+    goal(worst>-0.20,false,"<span class=pf>約束：</span>損は月−20%まで",`<span class=pf>最悪 </span>${pct(worst,1)}`,`一番悪かったのは${mm(wM)}。枠の内側です`)+
+    goal(b.total_return>0,false,"通算でプラスか",pct(b.total_return,1),`元手${yen(b.start)} → ${yen(b.end)}`);
+  $("vfK").innerHTML=cell("最高の月",pct(best,1),"up")+cell("最悪の月",pct(worst,1),"down")+
+    cell("勝率",b.win_rate!=null?Math.round(b.win_rate*100)+"%":"—")+cell("最大の落込",pct(b.max_drawdown,1),"down");
   const per=(b.period||"").replace(/-/g,"/").replace(/\/0?(\d+)\/0?(\d+)/g,"/$1/$2");
   $("vfP").textContent=per||"過去データ";
   const mx=Math.max(.05,...b.months.map(m=>Math.abs(m.return)));
@@ -1166,9 +1187,9 @@ function drawBacktest(){
 addEventListener("resize",()=>drawBacktest());
 loadBacktest(); setInterval(loadBacktest,30*60000);
 
-(()=>{ if(store.get("rb_news")==="v3.3"||new URLSearchParams(location.search).has("tv"))return;
+(()=>{ if(store.get("rb_news")==="v3.4"||new URLSearchParams(location.search).has("tv"))return;
   setTimeout(()=>$("news").classList.add("show"),900);
-  $("newsX").onclick=()=>{$("news").classList.remove("show");store.set("rb_news","v3.3");};})();
+  $("newsX").onclick=()=>{$("news").classList.remove("show");store.set("rb_news","v3.4");};})();
 
 /* ================= 成績パネルのタブ（成績・今日・本番準備） ================= */
 let MT=store.get("rb_mt")||"stats";
