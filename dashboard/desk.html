@@ -187,7 +187,7 @@ addEventListener("unhandledrejection",function(e){bar("⚠ エラー："+String(
     #tile_eth_jpy,#tile_bnb_jpy{grid-column:span 3!important}
     #desk{position:static;padding:max(8px,env(safe-area-inset-top)) 7px 10px;gap:6px;
       grid-template-columns:1fr;
-      grid-template-rows:auto auto calc(41dvh) calc(37dvh) 380px 250px 470px 360px;
+      grid-template-rows:auto auto calc(41dvh) calc(37dvh) 325px 250px 470px 470px;
       grid-template-areas:"bar" "tiles" "room" "candle" "feed" "equity" "verify" "month"}
     .hb .t2{display:none}
     .say{order:0;grid-column:1/-1} .nbar{order:0}
@@ -337,6 +337,17 @@ addEventListener("unhandledrejection",function(e){bar("⚠ エラー："+String(
   .vg .g small,.vg .vh,.vg .pf{display:none!important} .vg .g b{font-size:11px!important} .vg .g i{width:18px!important;height:18px!important;font-size:11px!important}
   .vg .g b{display:block;font-size:12px;color:#fff;font-family:-apple-system,"Hiragino Sans",sans-serif} .vg .g small{display:block;font-size:9.5px;color:var(--mute);line-height:1.45;font-family:-apple-system,"Hiragino Sans",sans-serif}
   .vg .g em{font-style:normal;font-weight:800;font-size:13px;white-space:nowrap} .vg .g.ok em{color:var(--up)} .vg .g.mid em{color:var(--gold)} .vg .g.ng em{color:var(--down)}
+  .mg{padding:9px 10px 8px;margin:2px 0 8px;border-radius:10px;border:1px solid rgba(139,92,255,.3);background:linear-gradient(135deg,rgba(139,92,255,.08),rgba(255,255,255,.02));font-family:-apple-system,"Hiragino Sans",sans-serif}
+  .mg.goal{border-color:var(--gold);background:linear-gradient(135deg,rgba(255,198,92,.14),rgba(255,255,255,.02))} .mg.risk{border-color:var(--down)}
+  .mg .h{display:flex;align-items:baseline;gap:8px} .mg .h span{font-size:11px;color:var(--mute);flex:1} .mg .h b{font-size:20px} .mg .h em{font-style:normal;font-size:11px;color:var(--mute)}
+  .mg .tp{position:relative;height:13px;margin-top:6px;font-size:9px;color:var(--mute)} .mg .tp span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+  .mg .bar{position:relative;height:10px;margin:3px 0 4px;border-radius:9px;background:linear-gradient(90deg,rgba(255,85,119,.55),rgba(255,85,119,.15) 45%,rgba(139,92,255,.2) 78%,rgba(63,242,181,.55))}
+  .mg .bar::before,.mg .bar::after{content:"";position:absolute;top:-3px;bottom:-3px;width:2px} .mg .bar::before{left:0;background:var(--down)} .mg .bar::after{right:0;background:var(--gold)}
+  .mg .z{position:absolute;top:-4px;bottom:-4px;width:1px;background:rgba(255,255,255,.5)}
+  .mg .me{position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#ff5fc7;border:2px solid #0a0612;box-shadow:0 0 10px #ff5fc7;transition:left .8s}
+  .mg .lb{position:relative;height:26px;font-size:9.5px;color:var(--mute)} .mg .lb span{position:absolute;top:0;white-space:nowrap;line-height:1.3}
+  .mg .lb small{display:block;font-size:9px} .mg .lb .dn{left:0;color:var(--down)} .mg .lb .up{right:0;text-align:right;color:var(--gold)} .mg .lb .mid{transform:translateX(-50%);text-align:center}
+  .mg .ft{font-size:10.5px;color:var(--mute);line-height:1.55;margin-top:2px} .mg .ft b{color:var(--text)} .mg .ft small{font-size:9px;opacity:.8}
   .nw-ft{font-size:10.5px;color:var(--mute);line-height:1.6} .nw-ft b{color:var(--text);font-weight:600}
   body.tv .now{font-size:min(1.2vw,17px)} body.tv .nw-tt b{font-size:min(1.6vw,24px)} body.tv .nw-tt small,body.tv .nw-ft{font-size:min(1.05vw,15px)}
   body.tv .nw-c .t{font-size:min(1.2vw,17px)} body.tv .nw-c .l{font-size:min(.85vw,12px)} body.tv .nw-g{height:min(.9vw,12px)}
@@ -386,7 +397,7 @@ addEventListener("unhandledrejection",function(e){bar("⚠ エラー："+String(
     <div class="mstrip" id="vfM"></div>
     <div class="note"><span id="vfN">—</span><span>★＝月+5%達成</span></div></div></div>
   <div class="pane month"><h3><span class="mtabs"><button data-mt="stats" class="on">成績</button><button data-mt="today">今日</button><button data-mt="ready">本番準備</button><button data-mt="news">ニュース</button></span></h3>
-    <div class="list" style="mask-image:none" id="mt_stats"><div class="kpi" id="kpi"></div><div class="fun" id="fun"></div><div id="mon"></div></div>
+    <div class="list" style="mask-image:none" id="mt_stats"><div class="mg" id="mg"></div><div class="kpi" id="kpi"></div><div class="fun" id="fun"></div><div id="mon"></div></div>
     <div class="list" style="mask-image:none;overflow:auto" id="mt_today" hidden><div id="today"></div></div>
     <div class="list" style="mask-image:none;overflow:auto" id="mt_ready" hidden><div id="ready"></div></div>
     <div class="list" style="mask-image:none;overflow:auto" id="mt_news" hidden><div class="nf" id="nf"></div><div id="nlist"></div></div></div>
@@ -410,10 +421,10 @@ addEventListener("unhandledrejection",function(e){bar("⚠ エラー："+String(
   </ol>
   <p style="font-size:11px;color:var(--mute)">終わったらClaudeに「通知テスト」と伝えると、テスト通知を送ります。</p>
   <button class="x2" id="ntX">閉じる</button></div></div>
-<div class="news" id="news"><div class="card"><div class="ver">ROOT BOT v3.4</div><h2>新しくなりました</h2><ul>
-  <li><span>🎯</span><b>作戦の検証を「目標とくらべて」に</b><small>過去のデータで試した結果を、月+5%の目標・月−20%までの約束と並べて ○△× で表示</small></li>
-  <li><span>📊</span><b>最高の月・最悪の月</b><small>数字の並びを、いちばん良かった月・悪かった月がわかる形に変えました</small></li>
-  <li><span>🛡️</span><b>（v3.3）待ったおかげで</b><small>5コインをただ持っていた場合との比較は、上の「いまの判断」カードにあります</small></li>
+<div class="news" id="news"><div class="card"><div class="ver">ROOT BOT v3.5</div><h2>新しくなりました</h2><ul>
+  <li><span>🧭</span><b>今月の位置ゲージ</b><small>成績パネルに、今月の資産が「停止ライン −20%」〜「目標 +5%」のどこにいるかを1本の線で表示</small></li>
+  <li><span>🎯</span><b>（v3.4）目標とくらべて</b><small>作戦の検証を ○△× で。過去23か月で月+5%に届いたのは3か月</small></li>
+  <li><span>🛡️</span><b>（v3.3）待ったおかげで</b><small>5コインをただ持っていた場合との比較は「いまの判断」カードに</small></li>
 </ul><button id="newsX">OK</button></div></div>
 <div class="banner" id="ban"><b id="banK"></b><div class="num" id="banV"></div><small id="banS"></small></div>
 <div class="demo" id="demo" hidden>サンプル映像（実データではありません）</div>
@@ -525,9 +536,18 @@ function renderKpi(d){
   const mk=d.month||"", mt=d.trades.filter(q=>q.side==="sell"&&new Date(q.ts+9*36e5).toISOString().slice(0,7)===mk);
   const mpnl=mt.reduce((a,q)=>a+(q.pnl||0),0);
   const cell=(k,v,c="")=>`<div><small>${k}</small><b class="num ${c}">${v}</b></div>`;
+  // v3.5：今月の位置ゲージ（停止ライン −20% 〜 目標 +5%）
+  if(ms){const lo=ms*(1-d.max_loss), hi=ms*(1+d.target), r=d.equity/ms-1, pos=Math.max(0,Math.min(1,(d.equity-lo)/(hi-lo))), z=(ms-lo)/(hi-lo);
+    const mk=(d.month||"").split("-"), mon=mk[1]?+mk[1]+"月":"今月", st=goal<=0?"goal":stop<ms*.05?"risk":"";
+    $("mg").className="mg "+st;
+    $("mg").innerHTML=`<div class="h"><span>${mon}の位置</span><b class="num ${cls(r)}">${pct(r,1)}</b><em class="num">${yen(d.equity)}</em></div>
+      <div class="tp"><span style="left:${(z*100).toFixed(1)}%">月初 ${yen(ms)}</span></div>
+      <div class="bar"><i class="z" style="left:${(z*100).toFixed(1)}%"></i><i class="me" style="left:${(pos*100).toFixed(1)}%"></i></div>
+      <div class="lb"><span class="dn">停止 ${yen(lo)}<small>−${Math.round(d.max_loss*100)}%</small></span><span class="up">目標 ${yen(hi)}<small>+${Math.round(d.target*100)}%</small></span></div>
+      <div class="ft">${goal<=0?"🎉 今月の目標に届きました（ここからは守りモードで半分の量）":`目標まであと <b>${yen(goal)}</b>・停止ラインまで <b>${yen(stop)}</b> の余裕`}<br><small>線は毎月1日に、その日の資産から引き直します</small></div>`;}
   $("kpi").innerHTML=
-    cell("目標まで",goal==null?"—":goal<=0?"達成 ★":"あと "+yen(goal),goal!=null&&goal<=0?"gold":"")+
-    cell("停止ラインまで",stop==null?"—":yen(stop),stop!=null&&stop<(ms||0)*.05?"down":"")+
+    cell("通算",pct(d.equity/(d.total_start_equity||1e5)-1,1),cls(d.equity-(d.total_start_equity||1e5)))+
+    cell("保有",`${d.positions.length}/${NP}銘柄`)+
     cell("勝率（通算）",tr?Math.round(w/tr*100)+"%":"—")+
     cell("今月の決済",`${mt.length}回 <span class="${cls(mpnl)}" style="font-size:11px">${mt.length?(mpnl>=0?"+":"")+yen(mpnl):""}</span>`);
 }
@@ -1187,9 +1207,9 @@ function drawBacktest(){
 addEventListener("resize",()=>drawBacktest());
 loadBacktest(); setInterval(loadBacktest,30*60000);
 
-(()=>{ if(store.get("rb_news")==="v3.4"||new URLSearchParams(location.search).has("tv"))return;
+(()=>{ if(store.get("rb_news")==="v3.5"||new URLSearchParams(location.search).has("tv"))return;
   setTimeout(()=>$("news").classList.add("show"),900);
-  $("newsX").onclick=()=>{$("news").classList.remove("show");store.set("rb_news","v3.4");};})();
+  $("newsX").onclick=()=>{$("news").classList.remove("show");store.set("rb_news","v3.5");};})();
 
 /* ================= 成績パネルのタブ（成績・今日・本番準備） ================= */
 let MT=store.get("rb_mt")||"stats";
