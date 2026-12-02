@@ -1,77 +1,89 @@
-"""試運転ボット（bot/demo.py 練習モード）のテスト:  python -m unittest -v"""
-import os
+"""作戦ラボ（bot/lab.py）と練習モード（bot/demo.py）のテスト:  python -m unittest -v"""
+import json
+import math
 import random
+import statistics
+import tempfile
 import unittest
+from pathlib import Path
 
-from bot import config as C
-from bot import demo, engine, run
-from bot.backtest import run as replay, summarize
+from bot import demo, lab
 
-T0 = 1767225600000
+T0 = lab.START - 200 * lab.BAR_MS
 
 
-def choppy_down(n=6 * 60, base=10_000_000, seed=7):
-    """ゆるやかに下げながら上下する相場（本番の20日高値は抜けない）。"""
-    rnd, bars, p = random.Random(seed), [], base
+def walk(base, n, seed, drift=0.0):
+    rnd, p, out = random.Random(seed), base, []
     for i in range(n):
         o = p
-        p = p * (1 - 0.0008 + 0.02 * (1 if (i // 9) % 2 else -1) / 9 + rnd.gauss(0, 0.004))
-        h, l = max(o, p) * 1.002, min(o, p) * 0.998
-        bars.append((o, h, l, p, 100.0, T0 + i * C.BAR_MS))
-    return bars
+        c = p * math.exp(rnd.gauss(drift, 0.012))
+        h, l = max(o, c) * math.exp(abs(rnd.gauss(0, .004))), min(o, c) * math.exp(-abs(rnd.gauss(0, .004)))
+        out.append((o, h, l, c, 100.0, T0 + i * lab.BAR_MS))
+        p = c
+    return out
+
+
+class LabTest(unittest.TestCase):
+    def test_no_free_lunch_on_random_walk(self):
+        # 値動きがでたらめなら、作戦の成績の真ん中はプラスにならない（未来を見ていない確認）
+        data = {p: walk(b, 6 * 365 * 5, s) for s, (p, b) in enumerate(zip(lab.PAIRS, [1e7, 100, 2e4, 4e5, 9e4]))}
+        rows, _ = lab.evaluate(data, {}, lab.grid()[::3])
+        self.assertTrue(rows)
+        self.assertLess(statistics.median(r["train"]["total"] for r in rows), 0.05)
+
+    def test_sleeve_decides_on_close_trades_next_open(self):
+        bars = walk(100, 400, 3, drift=0.003)
+        F = lab.Feat(bars, lab.make_ctx({"btc_jpy": bars}, {}), "btc_jpy")
+        sl = lab.Sleeve({"fam": "mom", "n": 6, "th": 0.0, "k": 2.5, "flt": "none"}, "btc_jpy", 1.0)
+        for i in range(len(bars)):
+            sl.on_bar(F, i)
+        buys = [t for t in sl.trades if t["side"] == "buy"]
+        self.assertTrue(buys)
+        idx = {b[5]: i for i, b in enumerate(bars)}
+        for t in buys:          # 買値＝その足の始値（＋すべり）＝サインの次の足
+            self.assertAlmostEqual(t["price"], bars[idx[t["ts"]]][0] * (1 + lab.SLIP))
 
 
 class DemoTest(unittest.TestCase):
     def setUp(self):
-        self.saved = {k: getattr(C, k) for k in demo.DEMO}
-        self.saved_fn = (engine.signal, engine.risk_filter, run.step)
-        self.saved_paths = (run.STATE, run.STATUS, run.PUBLIC)
-        self.saved_env = {k: os.environ.get(k) for k in ("ROOT_BOT_NOTIFY", "LIVE_TRADING")}
-        self.saved_pairs = C.PAIRS
+        self.saved = demo.LAB
+        self.tmp = tempfile.TemporaryDirectory()
+        demo.LAB = Path(self.tmp.name) / "lab.json"
 
     def tearDown(self):
-        for k, v in self.saved.items():
-            setattr(C, k, v)
-        engine.signal, engine.risk_filter, run.step = self.saved_fn
-        run.STATE, run.STATUS, run.PUBLIC = self.saved_paths
-        for k, v in self.saved_env.items():
-            if v is None:
-                os.environ.pop(k, None)
-            else:
-                os.environ[k] = v
-        C.PAIRS = self.saved_pairs
+        demo.LAB = self.saved
+        self.tmp.cleanup()
 
-    def test_apply_is_paper_and_separate(self):
-        os.environ["LIVE_TRADING"] = "yes"
-        C.MODE = "live"
-        demo.apply()
-        self.assertEqual(C.MODE, "paper")
-        self.assertNotIn("LIVE_TRADING", os.environ)
-        self.assertEqual(os.environ["ROOT_BOT_NOTIFY"], "no")
-        for p in (run.STATE, run.STATUS, run.PUBLIC):
-            self.assertEqual(p.parent, demo.DATA)          # 本番の data/state.json 等には書かない
-        self.assertNotIn("dashboard", str(run.PUBLIC))
+    def market(self, n):
+        out = {}
+        for s, (p, b) in enumerate(zip(lab.PAIRS, [1e7, 100, 2e4, 4e5, 9e4])):
+            bars = walk(b, 600, s + 10)[:n]
+            out[p] = {"bars": bars, "bid": bars[-1][3] * 0.9995, "ask": bars[-1][3] * 1.0005}
+        return out
 
-    def test_practice_trades_every_bar(self):
-        C.PAIRS = ["btc_jpy"]
-        data = {"btc_jpy": choppy_down()}
-        main = summarize(replay(data))
-        demo.apply()
-        C.PAIRS = ["btc_jpy"]
-        from bot import backtest
-        orig = backtest.step
-        backtest.step = run.step                            # 過去データ再生も練習用の step を使う
-        try:
-            st = replay(data)
-        finally:
-            backtest.step = orig
-        s = summarize(st)
-        self.assertEqual(main["trades"], 0)                 # 本番の条件では売買なし
-        n_bars = len(data["btc_jpy"]) - 122
-        self.assertGreater(s["trades"], n_bars * 0.8)       # 練習モードはほぼ毎足で1往復
-        self.assertTrue(any(t["reason"].startswith("練習買い") for t in st["trades"]))
-        self.assertTrue(any(t["reason"].startswith("練習売り") for t in st["trades"]))
-        self.assertTrue(st["bot_stats"]["btc_jpy"]["trades"] > 0)
+    def test_paths_are_separate(self):
+        for p in (demo.STATE, demo.STATUS):
+            self.assertEqual(p.parent.name, "demo")
+        self.assertNotIn("dashboard", str(demo.STATUS))
+
+    def test_runs_trades_and_swaps(self):
+        st, now = None, T0 + 600 * lab.BAR_MS
+        for n in range(300, 600, 7):        # 7本ずつ飛ばしながら実行（遅れの後追い）
+            st, eq = demo.step(st, self.market(n), {}, now + n)
+        self.assertGreater(sum(1 for t in st["trades"] if t["side"] == "sell"), 5)
+        self.assertEqual(st["champions"], demo.FALLBACK)
+        before = eq
+        # 作戦が入れ替わると、全部売って資金を等分しなおす（資産はほぼ変わらない）
+        demo.LAB.write_text(json.dumps({"champions": [
+            {"s": {"fam": "rsi", "lo": 30, "hi": 60, "k": 3, "flt": "none"}},
+            {"s": {"fam": "brk", "n": 24, "m": 12, "k": None, "flt": "none"}}]}))
+        st, eq = demo.step(st, self.market(599), {}, now + 1000)
+        self.assertEqual(len(st["champions"]), 2)
+        self.assertEqual(len(st["sleeves"]), 2 * len(lab.PAIRS))
+        self.assertAlmostEqual(eq, before, delta=before * 0.02)
+        s = demo.status(st, self.market(599), eq, now)
+        self.assertEqual(s["mode"], "paper")
+        self.assertEqual(len(s["league"]), 2)
 
 
 if __name__ == "__main__":

@@ -33,7 +33,7 @@ jobs:
           BITBANK_API_KEY: ${{ secrets.BITBANK_API_KEY }}
           BITBANK_API_SECRET: ${{ secrets.BITBANK_API_SECRET }}
         run: python -m bot.run
-      - name: 試運転（練習モード：毎足売買・仮想売買のみ。失敗しても本番の保存は続ける）
+      - name: 練習モード（作戦ラボのチャンピオンで仮想売買のみ。失敗しても本番の保存は続ける）
         continue-on-error: true
         run: python -m bot.demo
       - name: 状態を保存

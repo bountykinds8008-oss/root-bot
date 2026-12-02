@@ -1,0 +1,35 @@
+name: 作戦ラボ（練習モードの作戦えらび）
+
+on:
+  schedule:
+    - cron: "23 18 * * 6"   # 毎週日曜 3:23（日本時間）に作戦を選びなおす
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths: [".github/lab-request", "bot/lab.py"]
+
+concurrency:
+  group: root-bot-lab
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 総当たり検証（2021〜今年・4時間足5銘柄＋心理指数）
+        run: python -m bot.lab
+      - name: 結果を保存
+        run: |
+          git config user.name "root-bot"
+          git config user.email "root-bot@users.noreply.github.com"
+          git add data/lab.json
+          git diff --cached --quiet || git commit -m "lab result" -q
+          for i in 1 2 3 4 5; do git pull --rebase -q && git push -q && break; sleep $((i*5)); done
