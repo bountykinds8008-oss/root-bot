@@ -1,10 +1,10 @@
-"""試運転ボット（bot/demo.py）のテスト:  python -m unittest -v"""
+"""試運転ボット（bot/demo.py 練習モード）のテスト:  python -m unittest -v"""
 import os
 import random
 import unittest
 
 from bot import config as C
-from bot import demo, run
+from bot import demo, engine, run
 from bot.backtest import run as replay, summarize
 
 T0 = 1767225600000
@@ -22,10 +22,9 @@ def choppy_down(n=6 * 60, base=10_000_000, seed=7):
 
 
 class DemoTest(unittest.TestCase):
-    KEYS = list(demo.DEMO) + []
-
     def setUp(self):
         self.saved = {k: getattr(C, k) for k in demo.DEMO}
+        self.saved_fn = (engine.signal, engine.risk_filter, run.step)
         self.saved_paths = (run.STATE, run.STATUS, run.PUBLIC)
         self.saved_env = {k: os.environ.get(k) for k in ("ROOT_BOT_NOTIFY", "LIVE_TRADING")}
         self.saved_pairs = C.PAIRS
@@ -33,6 +32,7 @@ class DemoTest(unittest.TestCase):
     def tearDown(self):
         for k, v in self.saved.items():
             setattr(C, k, v)
+        engine.signal, engine.risk_filter, run.step = self.saved_fn
         run.STATE, run.STATUS, run.PUBLIC = self.saved_paths
         for k, v in self.saved_env.items():
             if v is None:
@@ -52,17 +52,26 @@ class DemoTest(unittest.TestCase):
             self.assertEqual(p.parent, demo.DATA)          # 本番の data/state.json 等には書かない
         self.assertNotIn("dashboard", str(run.PUBLIC))
 
-    def test_demo_trades_where_main_does_not(self):
+    def test_practice_trades_every_bar(self):
         C.PAIRS = ["btc_jpy"]
         data = {"btc_jpy": choppy_down()}
         main = summarize(replay(data))
         demo.apply()
         C.PAIRS = ["btc_jpy"]
-        st = replay(data)
+        from bot import backtest
+        orig = backtest.step
+        backtest.step = run.step                            # 過去データ再生も練習用の step を使う
+        try:
+            st = replay(data)
+        finally:
+            backtest.step = orig
         s = summarize(st)
-        self.assertEqual(main["trades"], 0)
-        self.assertGreater(s["trades"], 0)                  # ゆるめた条件では売買が起きる
-        self.assertTrue(st.get("bot_stats", {}).get("btc_jpy"))  # キャラ成績も記録される
+        self.assertEqual(main["trades"], 0)                 # 本番の条件では売買なし
+        n_bars = len(data["btc_jpy"]) - 122
+        self.assertGreater(s["trades"], n_bars * 0.8)       # 練習モードはほぼ毎足で1往復
+        self.assertTrue(any(t["reason"].startswith("練習買い") for t in st["trades"]))
+        self.assertTrue(any(t["reason"].startswith("練習売り") for t in st["trades"]))
+        self.assertTrue(st["bot_stats"]["btc_jpy"]["trades"] > 0)
 
 
 if __name__ == "__main__":
