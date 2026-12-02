@@ -18,8 +18,8 @@ GitHub Actions「作戦ラボ」が毎週（＋ .github/lab-request を push し
   mom  … 勢い（N本の上昇率がしきい値超で買い、マイナスで売り）
 各ルール × 絞り込み（なし / BTC地合い / 心理=恐怖 / 心理=強気 / 強い銘柄だけ）× 損切り幅。
 
-選び方：作る期間（2021〜2024）と最近（2025〜）の両方で成績（Calmar＝年率÷最大の落ち込み）を見て、
-悪いほうの値が高い順。売買が少なすぎるもの（週1回未満）は「動かない」ので外す。
+選び方：成績（Calmar＝年率÷最大の落ち込み）を
+3つの期間（2021-22・2023-24・2025〜）でいちばん悪い期間の値が高い順。売買が少なすぎるもの（週1回未満）は「動かない」ので外す。
 注意：最近の期間も選ぶのに使っているので、本当の答え合わせは「練習モードでのこれからの成績」。
 利益は保証されない。
 """
@@ -45,13 +45,16 @@ TAKER = {"btc_jpy": 0.0010}
 SLIP = 0.0005
 SPLIT = int(datetime(2025, 1, 1, tzinfo=JST).timestamp() * 1000)
 START = int(datetime(2021, 1, 1, tzinfo=JST).timestamp() * 1000)
+MID = int(datetime(2023, 1, 1, tzinfo=JST).timestamp() * 1000)
+# 成績は3つの期間（2021-22 / 2023-24 / 2025〜）それぞれで測り、いちばん悪い期間の値で順位をつける
 MIN_TRADES_PER_WEEK = 1.0
 N_CHAMPIONS = 3
 
 FAMILY_NAMES = {"brk": "高値ブレイク", "ema": "移動平均の交差", "rsi": "売られすぎ買い",
                 "bb": "ボリンジャー逆張り", "mom": "勢い"}
 FILTER_NAMES = {"none": "", "btc": "＋BTC地合い", "fear": "＋心理=恐怖のとき",
-                "greed": "＋心理=強気のとき", "rs": "＋強い銘柄だけ"}
+                "greed": "＋心理=強気のとき", "rs": "＋強い銘柄だけ",
+                "btcgreed": "＋BTC地合い＋心理=強気"}
 
 
 def fee(pair):
@@ -225,6 +228,9 @@ def entry_ok(s, F, i):
     if flt == "greed":
         v = F.get(("fng",))[i]
         return v is not None and v >= 55
+    if flt == "btcgreed":
+        v = F.get(("fng",))[i]
+        return F.get(("btc",))[i] is True and v is not None and v >= 55
     if flt == "rs":
         r = F.get(("rank",))[i]
         return r is not None and r <= 1
@@ -318,8 +324,8 @@ class Sleeve:
 # ---------------- 過去検証 ----------------
 def grid():
     out = []
-    flts = ["none", "btc", "fear", "greed", "rs"]
-    for n, m, k in itertools.product([12, 24, 48, 90], [6, 12, 24], [None, 2.5]):
+    flts = ["none", "btc", "fear", "greed", "rs", "btcgreed"]
+    for n, m, k in itertools.product([12, 24, 36, 48, 72, 90, 120, 180], [6, 12, 24, 40], [None, 2.5, 4]):
         if m < n:
             out.append({"fam": "brk", "n": n, "m": m, "k": k})
     for (f, s), k in itertools.product([(6, 24), (9, 30), (12, 48), (24, 96)], [None, 3]):
@@ -328,7 +334,7 @@ def grid():
         out.append({"fam": "rsi", "lo": lo, "hi": hi, "k": 3})
     for z in [1.5, 2.0, 2.5]:
         out.append({"fam": "bb", "z": z, "k": 3})
-    for n, th in itertools.product([6, 12, 30], [0.0, 0.02, 0.05]):
+    for n, th in itertools.product([6, 12, 30, 60], [0.0, 0.02, 0.05, 0.1]):
         out.append({"fam": "mom", "n": n, "th": th, "k": 2.5})
     return [{**s, "flt": fl} for s in out for fl in flts]
 
@@ -399,7 +405,7 @@ def evaluate(data, fng, strategies, now_ms=None):
     end = (now_ms or times[-1] + 1)
     rows = []
     for s in strategies:
-        if s["flt"] in ("fear", "greed") and not fng:
+        if s["flt"] in ("fear", "greed", "btcgreed") and not fng:
             continue
         curves, trades = {}, []
         for p, F in feats.items():
@@ -408,10 +414,14 @@ def evaluate(data, fng, strategies, now_ms=None):
             trades += tr
         tr_m = metrics(portfolio(curves, START, SPLIT, times), trades, START, SPLIT)
         rc_m = metrics(portfolio(curves, SPLIT, end, times), trades, SPLIT, end)
-        if not tr_m or not rc_m:
+        p1 = metrics(portfolio(curves, START, MID, times), trades, START, MID)
+        p2 = metrics(portfolio(curves, MID, SPLIT, times), trades, MID, SPLIT)
+        if not tr_m or not rc_m or not p1 or not p2:
             continue
+        cal = [p1["calmar"], p2["calmar"], rc_m["calmar"]]
         rows.append({"id": sid(s), "s": s, "label": label(s), "train": tr_m, "recent": rc_m,
-                     "score": round(min(tr_m["calmar"], rc_m["calmar"]), 3)})
+                     "periods": {"2021-22": p1["total"], "2023-24": p2["total"], "2025-": rc_m["total"]},
+                     "score": round(min(cal), 3)})
     # 比較用：ただ持ち続けた場合
     hold = {p: [(t, F.c[i] / F.c[0]) for i, t in enumerate(F.t)] for p, F in feats.items()}
     base = {"train": metrics(portfolio(hold, START, SPLIT, times), [], START, SPLIT),
@@ -420,17 +430,27 @@ def evaluate(data, fng, strategies, now_ms=None):
 
 
 def choose(rows, n=N_CHAMPIONS):
-    """よく動く（週1回以上）作戦から、悪いほうの成績が高い順。種類が重ならないように選ぶ。"""
+    """よく動く（週1回以上）作戦から、いちばん悪い期間の成績が高い順に選ぶ。
+    ① 1位の半分以上の成績がある中で、種類（ルール）が違うものを優先
+    ② 足りなければ、ルール＋絞り込みの組み合わせが違うものを上から"""
     active = [r for r in rows if r["recent"]["per_week"] >= MIN_TRADES_PER_WEEK
               and r["train"]["per_week"] >= MIN_TRADES_PER_WEEK]
     active.sort(key=lambda r: (r["score"], r["recent"]["total"]), reverse=True)
-    picked, fams = [], set()
+    if not active:
+        return [], active
+    best = active[0]["score"]
+    picked, fams, combos = [], set(), set()
     for r in active:
-        if r["s"]["fam"] in fams:
-            continue
-        picked.append(r); fams.add(r["s"]["fam"])
         if len(picked) == n:
             break
+        if r["s"]["fam"] not in fams and (r is active[0] or r["score"] >= best * 0.5 > 0):
+            picked.append(r); fams.add(r["s"]["fam"]); combos.add((r["s"]["fam"], r["s"]["flt"]))
+    for r in active:
+        if len(picked) == n:
+            break
+        c = (r["s"]["fam"], r["s"]["flt"])
+        if r not in picked and c not in combos:
+            picked.append(r); combos.add(c)
     return picked, active
 
 
@@ -451,10 +471,11 @@ def main():
         "n_strategies": len(rows), "n_active": len(active),
         "buy_and_hold": base,
         "champions": [{"id": r["id"], "s": r["s"], "label": r["label"], "train": r["train"],
-                       "recent": r["recent"], "score": r["score"]} for r in champs],
-        "top": [{"id": r["id"], "label": r["label"], "score": r["score"],
+                       "recent": r["recent"], "periods": r["periods"], "score": r["score"]} for r in champs],
+        "top": [{"id": r["id"], "label": r["label"], "score": r["score"], "periods": r["periods"],
                  "train": r["train"], "recent": r["recent"]} for r in active[:20]],
         "positive_both": sum(1 for r in active if r["train"]["total"] > 0 and r["recent"]["total"] > 0),
+        "positive_all3": sum(1 for r in active if min(r["periods"].values()) > 0),
         "seconds": round(time.time() - t0),
     }
     OUT.parent.mkdir(exist_ok=True)
