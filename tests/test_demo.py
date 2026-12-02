@@ -88,3 +88,20 @@ class DemoTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ScalpTest(unittest.TestCase):
+    def test_trades_every_minute_both_ways(self):
+        from bot import scalp
+        st, rnd, px = scalp.new_state(0), random.Random(1), {p: 100.0 for p in lab.PAIRS}
+        for m in range(60):
+            for p in px:
+                px[p] *= math.exp(rnd.gauss(0, 0.002))
+            q = {p: {"bid": v * 0.9995, "ask": v * 1.0005} for p, v in px.items()}
+            scalp.tick(st, q, m * 60_000)
+        s = scalp.status(st, q, 60 * 60_000)
+        self.assertEqual(s["total"]["trades"], 59 * len(lab.PAIRS))     # 毎分・全銘柄で決済
+        self.assertTrue(any(v["short"] for v in st["stats"].values()))  # 下にも張る
+        self.assertTrue(any(v["long"] for v in st["stats"].values()))
+        self.assertLess(s["equity"], s["total_start_equity"])           # 手数料ぶん減る
+        self.assertEqual(s["mode"], "paper")

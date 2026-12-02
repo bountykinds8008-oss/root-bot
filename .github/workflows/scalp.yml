@@ -1,0 +1,37 @@
+name: 1分トレード（仮想売買）
+
+on:
+  workflow_dispatch: {}
+  schedule:
+    - cron: "7 * * * *"      # 予備：止まっていたら1時間以内に再開（動いている間は順番待ち）
+  push:
+    branches: [main]
+    paths: ["bot/scalp.py", ".github/workflows/scalp.yml"]
+
+concurrency:
+  group: root-bot-scalp
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  scalp:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 前回の続きを読み込む
+        run: |
+          git fetch -q --depth 1 origin scalp-data && git checkout FETCH_HEAD -- data/scalp || echo "はじめて"
+      - name: 毎分売買（約5時間半。10分ごとに scalp-data へ保存）
+        run: python -m bot.scalp --minutes 330 --push-every 10
+      - name: 次の回を起動
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST repos/${{ github.repository }}/actions/workflows/scalp.yml/dispatches -f ref=main
