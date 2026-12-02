@@ -23,7 +23,7 @@ def new_state(start_equity, mode):
 # ---------------- シグナル（v2：4時間足ブレイクアウト） ----------------
 def signal(bars):
     """確定足のリストから売買判断を返す（research.py の検証と同じルール）。"""
-    if len(bars) < C.DON_IN + 2:
+    if len(bars) < max(C.DON_IN + 2, 32):   # 値動きの荒さに直近30本を使うので最低32本（本番は122本で変わらず）
         return None
     h = [b[1] for b in bars]; l = [b[2] for b in bars]; c = [b[3] for b in bars]
     a = atr(bars, C.ATR_LEN)
