@@ -28,8 +28,8 @@ jobs:
       - name: 前回の続きを読み込む
         run: |
           git fetch -q --depth 1 origin scalp-data && git checkout FETCH_HEAD -- data/scalp || echo "はじめて"
-      - name: 毎分売買（約5時間半。10分ごとに scalp-data へ保存）
-        run: python -m bot.scalp --minutes 330 --push-every 10
+      - name: 毎分売買（約5時間半。1分ごとに scalp-data へ保存）
+        run: python -m bot.scalp --minutes 330 --push-every 1
       - name: 次の回を起動
         if: always()
         env:

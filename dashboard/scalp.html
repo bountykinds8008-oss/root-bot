@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>1分トレード</title>
+<link rel="icon" href="/icons/favicon-32.png">
+<style>
+  :root{--bg:#0a0612;--pane:#120c1d;--edge:#ff5fc7;--edge2:#8b5cff;--text:#f1e9ff;--mute:#9a8fb0;
+        --up:#3ff2b5;--down:#ff5577;--gold:#ffc65c;--cyan:#55d6ff}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif;padding:12px 16px 40px;max-width:900px;margin:0 auto}
+  .num{font-variant-numeric:tabular-nums}
+  .up{color:var(--up)} .down{color:var(--down)} .mute{color:var(--mute)}
+  header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+  h1{font-size:17px;letter-spacing:.06em} h1 small{font-size:10px;color:#07040d;background:var(--gold);border-radius:4px;padding:2px 5px;margin-left:6px;vertical-align:2px}
+  a.tb{color:var(--text);text-decoration:none;border:1px solid #3a2a55;border-radius:8px;padding:5px 10px;font-size:12px}
+  .live{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--mute)}
+  .live i{width:8px;height:8px;border-radius:50%;background:var(--up);box-shadow:0 0 8px var(--up);animation:bl 1.2s infinite}
+  .live.bad i{background:var(--down);box-shadow:0 0 8px var(--down)}
+  @keyframes bl{50%{opacity:.25}}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:12px}
+  .pane{background:var(--pane);border:1px solid #2a1d40;border-radius:12px;padding:10px 12px}
+  .k{font-size:11px;color:var(--mute)} .v{font-size:22px;font-weight:800} .s{font-size:12px}
+  h2{font-size:13px;color:var(--mute);margin:14px 0 6px;font-weight:600}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th,td{padding:6px 6px;text-align:right;border-bottom:1px solid #22173a;white-space:nowrap}
+  th:first-child,td:first-child{text-align:left}
+  th{color:var(--mute);font-weight:500;font-size:11px}
+  .tag{display:inline-block;font-size:11px;font-weight:700;border-radius:4px;padding:1px 6px}
+  .tag.long{background:rgba(63,242,181,.16);color:var(--up)} .tag.short{background:rgba(255,85,119,.16);color:var(--down)}
+  .wrap{overflow-x:auto}
+  .note{font-size:11px;color:var(--mute);margin-top:14px;line-height:1.7}
+  .new{animation:fl 1.5s}
+  @keyframes fl{from{background:rgba(255,198,92,.22)}to{background:transparent}}
+  @media (max-width:520px){.hide-sm{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>⚡ 1分トレード<small>仮想</small></h1>
+  <div style="display:flex;gap:8px;align-items:center"><span class="live" id="live"><i></i><span id="upd">読み込み中…</span></span><a class="tb" href="/desk">← DESK</a></div>
+</header>
+
+<div class="grid">
+  <div class="pane"><div class="k">資産（手数料あり）</div><div class="v num" id="eq">—</div><div class="s num" id="eqS">—</div></div>
+  <div class="pane"><div class="k">手数料なしなら</div><div class="v num" id="nf">—</div><div class="s num" id="nfS">—</div></div>
+  <div class="pane"><div class="k">決済した回数</div><div class="v num" id="n">—</div><div class="s num mute" id="nS">—</div></div>
+  <div class="pane"><div class="k">向きの当たり率</div><div class="v num" id="hit">—</div><div class="s num mute" id="hitS">—</div></div>
+</div>
+
+<h2>いま持っているもの（1分後に決済）</h2>
+<div class="pane wrap"><table><thead><tr><th>銘柄</th><th>向き</th><th>入った値段</th><th class="hide-sm">理由</th></tr></thead><tbody id="pos"></tbody></table></div>
+
+<h2>銘柄別</h2>
+<div class="pane wrap"><table><thead><tr><th>銘柄</th><th>回数</th><th>当たり率</th><th>損益</th><th class="hide-sm">手数料</th><th class="hide-sm">買い/空売り</th></tr></thead><tbody id="pairs"></tbody></table></div>
+
+<h2>最新の売買（新しい順）</h2>
+<div class="pane wrap"><table><thead><tr><th>時刻</th><th>銘柄</th><th>向き</th><th class="hide-sm">入り→出</th><th>損益</th><th class="hide-sm">理由</th></tr></thead><tbody id="tr"></tbody></table></div>
+
+<p class="note">5銘柄それぞれ、毎分「直近3分の向き」に張って1分後に決済しています（上なら買い、下なら空売り。空売りは計算上だけ）。手数料は毎回、買いと売りの両方で引いています（BTC 0.1%、ほか 0.12%）。仮想のお金で、マイナスになっても止めません。<br>データ：GitHub ブランチ scalp-data（1分ごとに更新・30秒ごとに読み直し）</p>
+
+<script>
+const SRC="https://raw.githubusercontent.com/bountykinds8008-oss/root-bot/scalp-data/data/scalp/status.json";
+const NAME={btc_jpy:"BTC",xrp_jpy:"XRP",sol_jpy:"SOL",eth_jpy:"ETH",bnb_jpy:"BNB"};
+const $=id=>document.getElementById(id);
+const yen=v=>(v<0?"−":"")+"¥"+Math.abs(Math.round(v)).toLocaleString("ja-JP");
+const sy=v=>(v>0?"+":v<0?"−":"")+"¥"+Math.abs(Math.round(v)).toLocaleString("ja-JP");
+const pc=v=>v==null?"—":(v>0?"+":v<0?"−":"")+Math.abs(v*100).toFixed(2)+"%";
+const cl=v=>v>0?"up":v<0?"down":"";
+const px=v=>v>=1000?Math.round(v).toLocaleString("ja-JP"):(+v).toPrecision(5);
+const tm=ms=>new Date(ms).toLocaleTimeString("ja-JP",{timeZone:"Asia/Tokyo",hour:"2-digit",minute:"2-digit"});
+let lastTs=0;
+async function load(){
+  try{
+    const r=await fetch(SRC+"?t="+Date.now(),{cache:"no-store"}); if(!r.ok)throw 0;
+    const s=await r.json(); render(s);
+  }catch(e){$("upd").textContent="読み込めません"; $("live").classList.add("bad");}
+}
+function render(s){
+  const st=s.total_start_equity, age=(Date.now()-s.updated_at)/60000;
+  $("upd").textContent=s.updated_jst+" 更新"+(age>10?"（"+Math.round(age)+"分前）":"");
+  $("live").classList.toggle("bad",age>10);
+  $("eq").textContent=yen(s.equity); $("eqS").textContent=sy(s.equity-st)+"（"+pc(s.equity/st-1)+"）"; $("eqS").className="s num "+cl(s.equity-st);
+  $("nf").textContent=yen(s.nofee_equity); $("nfS").textContent=sy(s.nofee_equity-st)+"（"+pc(s.nofee_equity/st-1)+"）"; $("nfS").className="s num "+cl(s.nofee_equity-st);
+  $("n").textContent=s.total.trades.toLocaleString("ja-JP")+"回"; $("nS").textContent="直近24時間 "+s.last24h.trades+"回・手数料 "+yen(s.total.fees);
+  $("hit").textContent=s.total.hit_rate==null?"—":(s.total.hit_rate*100).toFixed(1)+"%"; $("hitS").textContent=s.total.hits+"回当たり／"+s.total.trades+"回";
+  $("pos").innerHTML=Object.entries(s.positions||{}).map(([p,v])=>`<tr><td>${NAME[p]||p}</td><td><span class="tag ${v.side}">${v.side==="long"?"買い（上）":"空売り（下）"}</span></td><td class="num">${px(v.entry)}</td><td class="hide-sm mute">${v.reason}</td></tr>`).join("")||`<tr><td colspan="4" class="mute">なし</td></tr>`;
+  $("pairs").innerHTML=Object.entries(s.by_pair||{}).map(([p,v])=>`<tr><td>${NAME[p]||p}</td><td class="num">${v.trades}</td><td class="num">${v.trades?(v.hits/v.trades*100).toFixed(1)+"%":"—"}</td><td class="num ${cl(v.pnl)}">${sy(v.pnl)}</td><td class="num hide-sm">${yen(v.fees)}</td><td class="num hide-sm">${v.long}/${v.short}</td></tr>`).join("");
+  const tr=(s.trades||[]).slice().reverse();
+  $("tr").innerHTML=tr.map(t=>`<tr class="${t.ts>lastTs&&lastTs?"new":""}"><td class="num">${tm(t.ts)}</td><td>${NAME[t.pair]||t.pair}</td><td><span class="tag ${t.side.includes("空売り")?"short":"long"}">${t.side.includes("空売り")?"空売り":"買い"}</span> ${t.hit?"⭕":"❌"}</td><td class="num hide-sm">${px(t.open)}→${px(t.close)}</td><td class="num ${cl(t.pnl)}">${sy(t.pnl)}</td><td class="hide-sm mute">${t.reason}</td></tr>`).join("");
+  if(tr.length)lastTs=tr[0].ts;
+}
+load(); setInterval(()=>{if(!document.hidden)load();},30000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)load();});
+</script>
+</body>
+</html>
