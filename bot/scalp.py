@@ -91,6 +91,7 @@ def tick(st, quotes, now):
         s["long" if up else "short"] += 1
     st["minutes"] += 1
     st["trades"] = st["trades"][-3000:]
+    st["eqh"] = (st.get("eqh", []) + [[now, round(equity(st, quotes), 2)]])[-1440:]   # 資産の推移（1日分）
     return st
 
 
@@ -120,7 +121,8 @@ def status(st, quotes, now):
             "last24h": {"trades": len(day), "pnl": round(sum(t["pnl"] for t in day), 2),
                         "fees": round(sum(t["fee"] for t in day), 2),
                         "hit_rate": round(sum(t["hit"] for t in day) / len(day), 4) if day else None},
-            "by_pair": st["stats"], "positions": st["pos"], "trades": st["trades"][-60:]}
+            "by_pair": st["stats"], "positions": st["pos"], "trades": st["trades"][-60:],
+            "equity_history": st.get("eqh", []), "runs": [t for t, _ in st.get("eqh", [])[-200:]]}
 
 
 def save(st, quotes, now):
