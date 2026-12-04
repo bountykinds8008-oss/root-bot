@@ -1,0 +1,32 @@
+name: 1分トレードの過去検証
+
+on:
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "何日分の1分足で検証するか"
+        default: "14"
+
+permissions:
+  contents: write
+
+jobs:
+  bt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: テスト
+        run: python -m unittest discover -s tests -t . -q
+      - name: 検証を実行
+        run: python -m bot.scalp_bt --days ${{ inputs.days || '14' }}
+      - name: 結果を保存
+        run: |
+          git config user.name "root-bot"
+          git config user.email "root-bot@users.noreply.github.com"
+          git add data/scalp_bt.json
+          git diff --cached --quiet || git commit -m "scalp backtest result" -q
+          for i in 1 2 3 4 5; do git pull --rebase -q && git push -q && break; sleep $((i*5)); done

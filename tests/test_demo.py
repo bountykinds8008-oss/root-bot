@@ -91,7 +91,8 @@ if __name__ == "__main__":
 
 
 class ScalpTest(unittest.TestCase):
-    def test_trades_every_minute_both_ways(self):
+    def test_v2_waits_instead_of_trading_every_minute(self):
+        """v2：毎分は売買しない。小さな値動きは見送る。"""
         from bot import scalp
         st, rnd, px = scalp.new_state(0), random.Random(1), {p: 100.0 for p in lab.PAIRS}
         for m in range(60):
@@ -100,8 +101,7 @@ class ScalpTest(unittest.TestCase):
             q = {p: {"bid": v * 0.9995, "ask": v * 1.0005} for p, v in px.items()}
             scalp.tick(st, q, m * 60_000)
         s = scalp.status(st, q, 60 * 60_000)
-        self.assertEqual(s["total"]["trades"], 59 * len(lab.PAIRS))     # 毎分・全銘柄で決済
-        self.assertTrue(any(v["short"] for v in st["stats"].values()))  # 下にも張る
-        self.assertTrue(any(v["long"] for v in st["stats"].values()))
-        self.assertLess(s["equity"], s["total_start_equity"])           # 手数料ぶん減る
+        self.assertLess(s["total"]["trades"], 59 * len(lab.PAIRS))      # 毎分は決済しない
+        self.assertGreater(sum(s["funnel"]["skip"].values()), 0)        # 見送りがある
+        self.assertGreater(s["equity"], 0)
         self.assertEqual(s["mode"], "paper")
