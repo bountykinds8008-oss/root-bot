@@ -488,24 +488,41 @@ async function loadMarket(full){
 }
 async function loadAllCandles(){ if(DEMO)return; for(const p of PAIRS){try{const d=await(await fetch(`/api/market?pair=${p}`)).json();
   if(d.ohlc){S.ohlc[p]=d.ohlc;S.hist[p]=d.ohlc.map(r=>[r[0],r[4]]);}}catch(e){}}}
-// 表示する帳簿：既定は「1分トレード」（毎分売買の仮想売買）。左上の表示をタップで本番ボットと切り替え
-const VIEW=()=>store.get("rb_view")||"scalp";
+// 表示する帳簿：既定は「1分トレード」（仮想売買）。左上の表示をタップで 1分トレード → 練習モード → 本番 の順に切り替え
+const VIEWS=["scalp","lab","main"];
+const VIEW=()=>{const v=store.get("rb_view");return VIEWS.includes(v)?v:"scalp";};
+const RAW="https://raw.githubusercontent.com/bountykinds8008-oss/root-bot/";
 async function withScalp(base){
-  if(VIEW()!=="scalp")return base;
-  try{const r=await fetch("https://raw.githubusercontent.com/bountykinds8008-oss/root-bot/scalp-data/data/scalp/status.json?t="+Date.now(),{cache:"no-store"});
-    if(!r.ok)return base; return scalpToMain(base,await r.json());}catch(e){return base;}
+  const v=VIEW(); if(v==="main")return base;
+  try{const r=await fetch(RAW+(v==="scalp"?"scalp-data/data/scalp/status.json":"main/data/demo/status.json")+"?t="+Date.now(),{cache:"no-store"});
+    if(!r.ok)return base; const s=await r.json(); return v==="scalp"?scalpToMain(base,s):labToMain(base,s);}catch(e){return base;}
+}
+// 練習モード（data/demo/status.json：作戦ラボのチャンピオンで仮想売買）を本番と同じ形にそろえる
+function labToMain(b,s){
+  const mk=s.month||new Date(s.updated_at+9*36e5).toISOString().slice(0,7);
+  const buys=(s.trades||[]).filter(t=>t.side==="buy"&&new Date(t.ts+9*36e5).toISOString().slice(0,7)===mk).length;
+  const tr=(s.trades||[]).map(t=>Object.assign({},t,{reason:(t.reason||"")+(t.strategy?"・"+t.strategy:"")}));
+  const eh=(s.equity_history&&s.equity_history.length>1)?s.equity_history:[[s.updated_at-6e4,s.total_start_equity],[s.updated_at,s.equity]];
+  return Object.assign({},b||{},{mode:"paper",view:"lab",updated_at:s.updated_at,equity:s.equity,total_start_equity:s.total_start_equity,
+    month:mk,month_start_equity:s.month_start_equity||s.total_start_equity,month_return:s.month_return||0,halted:false,defensive:false,
+    target:(b&&b.target)||.05,max_loss:(b&&b.max_loss)||.2,positions:(s.positions||[]).map(x=>Object.assign({},x,{price:x.price||x.entry})),
+    orders:[],trades:tr,bot_stats:s.bot_stats||{},funnel:{[mk]:{checked:buys,no_setup:0,filtered:{},entered:buys}},
+    monthly:s.monthly||{},equity_history:eh,runs:s.runs||eh.map(r=>r[0]),log:s.log||[],last_reject:{},catchup_bars:0,started_at:s.started_at});
 }
 function scalpToMain(b,s){
   const st=s.total_start_equity, mk=new Date(s.updated_at+9*36e5).toISOString().slice(0,7), tr=[];
   (s.trades||[]).forEach(t=>{const sh=/空売り/.test(t.side);
-    tr.push({ts:t.ts-6e4,pair:t.pair,side:"buy",price:t.open,pnl:null,reason:(sh?"空売り（下に張る）・":"買い（上に張る）・")+t.reason});
-    tr.push({ts:t.ts,pair:t.pair,side:"sell",price:t.close,fee:t.fee,pnl:t.pnl,reason:(sh?"空売りを決済":"決済")+(t.hit?" ⭕当たり":" ❌外れ")});});
+    tr.push({ts:t.opened_at||t.ts-6e4,pair:t.pair,side:"buy",price:t.open,pnl:null,reason:(sh?"空売り（下に張る）・":"買い（上に張る）・")+t.reason});
+    tr.push({ts:t.ts,pair:t.pair,side:"sell",price:t.close,fee:t.fee,pnl:t.pnl,reason:(t.exit||(sh?"空売りを決済":"決済"))+(t.hit?" ⭕":" ❌")});});
+  const fn=s.funnel, sk=(fn&&fn.skip)||{}, small=(sk["動きが小さい（手数料負けしやすい）"]||0)+(sk["データ集め中"]||0), flt={};
+  Object.entries(sk).forEach(([k,v])=>{if(!/動きが小さい|データ集め中/.test(k))flt[k]=v;});
+  const SL=(s.rules&&s.rules.sl)||.01;
   const bs={}; Object.entries(s.by_pair||{}).forEach(([p,v])=>bs[p]={trades:v.trades,wins:v.hits,pnl:v.pnl,streak:0,best_streak:0});
-  const pos=Object.entries(s.positions||{}).map(([p,v])=>({pair:p,amount:v.amt,entry:v.entry,price:v.entry,stop:v.entry*.99,opened_at:v.ts}));
+  const pos=Object.entries(s.positions||{}).map(([p,v])=>({pair:p,amount:v.amt,entry:v.entry,price:v.entry,stop:v.entry*(v.side==="short"?1+SL:1-SL),opened_at:v.ts}));
   const eh=(s.equity_history&&s.equity_history.length>1)?s.equity_history:[[s.updated_at-6e4,st],[s.updated_at,s.equity]];
   return Object.assign({},b||{},{mode:"paper",view:"scalp",updated_at:s.updated_at,equity:s.equity,total_start_equity:st,month:mk,
     month_start_equity:st,month_return:s.equity/st-1,halted:false,defensive:false,target:(b&&b.target)||.05,max_loss:(b&&b.max_loss)||.2,
-    positions:pos,orders:[],trades:tr,bot_stats:bs,funnel:{[mk]:{checked:s.total.trades,no_setup:0,filtered:{},entered:s.total.trades}},
+    positions:pos,orders:[],trades:tr,bot_stats:bs,funnel:{[mk]:fn?{checked:fn.checked,no_setup:small,filtered:flt,entered:fn.entered}:{checked:s.total.trades,no_setup:0,filtered:{},entered:s.total.trades}},
     monthly:{[mk]:{start:st,end:s.equity}},equity_history:eh,runs:s.runs||eh.map(r=>r[0]),log:[],last_reject:{}});
 }
 async function loadStatus(){
@@ -515,7 +532,7 @@ async function loadStatus(){
   try{const r=await fetch("/api/status",{headers:{"x-dash-pass":pass},cache:"no-store"});
     if(r.status===401){$("login").classList.add("show");return;} if(r.ok)applyStatus(await withScalp(await r.json()));}catch(e){}
 }
-$("mode").style.cursor="pointer";$("mode").onclick=()=>{store.set("rb_view",VIEW()==="scalp"?"main":"scalp");S.status=null;loadStatus();};
+$("mode").style.cursor="pointer";$("mode").onclick=()=>{store.set("rb_view",VIEWS[(VIEWS.indexOf(VIEW())+1)%VIEWS.length]);S.status=null;loadStatus();};
 $("lf").onsubmit=e=>{e.preventDefault();store.set("rb_pass",$("pw").value);$("login").classList.remove("show");loadStatus();};
 
 function applyTickers(t){
@@ -528,7 +545,7 @@ function applyTickers(t){
 
 function applyStatus(d){
   const first=!S.status; S.status=d;
-  $("mode").textContent=d.view==="scalp"?"⚡1分トレード ⇄":d.mode==="live"?"LIVE TRADING":"PAPER ⇄";
+  $("mode").textContent=d.view==="scalp"?"⚡1分トレード ⇄":d.view==="lab"?"🧪練習モード ⇄":d.mode==="live"?"LIVE TRADING":"PAPER ⇄";
   const m=d.month_return,t=d.equity/d.total_start_equity-1;
   $("tEqS").textContent="通算 "+pct(t); $("tEqS").className="s num "+cls(t);
   $("tM").textContent=pct(m); $("tM").className="v num "+cls(m);

@@ -46,19 +46,22 @@
   <div class="pane"><div class="k">資産（手数料あり）</div><div class="v num" id="eq">—</div><div class="s num" id="eqS">—</div></div>
   <div class="pane"><div class="k">手数料なしなら</div><div class="v num" id="nf">—</div><div class="s num" id="nfS">—</div></div>
   <div class="pane"><div class="k">決済した回数</div><div class="v num" id="n">—</div><div class="s num mute" id="nS">—</div></div>
-  <div class="pane"><div class="k">向きの当たり率</div><div class="v num" id="hit">—</div><div class="s num mute" id="hitS">—</div></div>
+  <div class="pane"><div class="k">勝率（手数料込み）</div><div class="v num" id="hit">—</div><div class="s num mute" id="hitS">—</div></div>
 </div>
 
-<h2>いま持っているもの（1分後に決済）</h2>
-<div class="pane wrap"><table><thead><tr><th>銘柄</th><th>向き</th><th>入った値段</th><th class="hide-sm">理由</th></tr></thead><tbody id="pos"></tbody></table></div>
+<h2>見送り（見）と実行</h2>
+<div class="pane" id="fun"><span class="mute">—</span></div>
+
+<h2>いま持っているもの（利確・損切り・時間切れで決済）</h2>
+<div class="pane wrap"><table><thead><tr><th>銘柄</th><th>向き</th><th>入った値段</th><th>手数料込み</th><th class="hide-sm">理由</th></tr></thead><tbody id="pos"></tbody></table></div>
 
 <h2>銘柄別</h2>
-<div class="pane wrap"><table><thead><tr><th>銘柄</th><th>回数</th><th>当たり率</th><th>損益</th><th class="hide-sm">手数料</th><th class="hide-sm">買い/空売り</th></tr></thead><tbody id="pairs"></tbody></table></div>
+<div class="pane wrap"><table><thead><tr><th>銘柄</th><th>回数</th><th>勝率</th><th>損益</th><th class="hide-sm">手数料</th><th class="hide-sm">買い/空売り</th></tr></thead><tbody id="pairs"></tbody></table></div>
 
 <h2>最新の売買（新しい順）</h2>
 <div class="pane wrap"><table><thead><tr><th>時刻</th><th>銘柄</th><th>向き</th><th class="hide-sm">入り→出</th><th>損益</th><th class="hide-sm">理由</th></tr></thead><tbody id="tr"></tbody></table></div>
 
-<p class="note">5銘柄それぞれ、毎分「直近3分の向き」に張って1分後に決済しています（上なら買い、下なら空売り。空売りは計算上だけ）。手数料は毎回、買いと売りの両方で引いています（BTC 0.1%、ほか 0.12%）。仮想のお金で、マイナスになっても止めません。<br>データ：GitHub ブランチ scalp-data（1分ごとに更新・30秒ごとに読み直し）</p>
+<p class="note">v2：5銘柄それぞれ毎分チェックし、短い時間の動きが「往復の手数料＋スプレッド」の数倍あって、大きな流れとも同じ向きのときだけ入ります（そろわなければ見送り＝見）。決済は、手数料を引いたあとの利益が目標に届いたとき（利確）・損が決めた幅を超えたとき（損切り）・決めた時間がたったとき（時間切れ）。上なら買い、下なら空売り（空売りは計算上だけ）。手数料は毎回、買いと売りの両方で引いています（BTC 0.1%、ほか 0.12%）。仮想のお金で、マイナスになっても止めません。<br>データ：GitHub ブランチ scalp-data（1分ごとに更新・30秒ごとに読み直し）</p>
 
 <script>
 const SRC="https://raw.githubusercontent.com/bountykinds8008-oss/root-bot/scalp-data/data/scalp/status.json";
@@ -85,10 +88,12 @@ function render(s){
   $("nf").textContent=yen(s.nofee_equity); $("nfS").textContent=sy(s.nofee_equity-st)+"（"+pc(s.nofee_equity/st-1)+"）"; $("nfS").className="s num "+cl(s.nofee_equity-st);
   $("n").textContent=s.total.trades.toLocaleString("ja-JP")+"回"; $("nS").textContent="直近24時間 "+s.last24h.trades+"回・手数料 "+yen(s.total.fees);
   $("hit").textContent=s.total.hit_rate==null?"—":(s.total.hit_rate*100).toFixed(1)+"%"; $("hitS").textContent=s.total.hits+"回当たり／"+s.total.trades+"回";
-  $("pos").innerHTML=Object.entries(s.positions||{}).map(([p,v])=>`<tr><td>${NAME[p]||p}</td><td><span class="tag ${v.side}">${v.side==="long"?"買い（上）":"空売り（下）"}</span></td><td class="num">${px(v.entry)}</td><td class="hide-sm mute">${v.reason}</td></tr>`).join("")||`<tr><td colspan="4" class="mute">なし</td></tr>`;
+  $("pos").innerHTML=Object.entries(s.positions||{}).map(([p,v])=>`<tr><td>${NAME[p]||p}</td><td><span class="tag ${v.side}">${v.side==="long"?"買い（上）":"空売り（下）"}</span></td><td class="num">${px(v.entry)}</td><td class="num ${cl(v.net_pct)}">${pc(v.net_pct)}</td><td class="hide-sm mute">${v.reason}</td></tr>`).join("")||`<tr><td colspan="5" class="mute">なし（条件がそろうまで見）</td></tr>`;
+  const f=s.funnel; if(f){const sk=Object.entries(f.skip||{}).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`${k} ${n.toLocaleString("ja-JP")}`).join("・");
+    $("fun").innerHTML=`判定 <b class="num">${f.checked.toLocaleString("ja-JP")}</b> → 実行 <b class="num">${f.entered.toLocaleString("ja-JP")}</b>（通過率 ${f.pass_rate==null?"—":(f.pass_rate*100).toFixed(2)+"%"}）<div class="mute" style="font-size:12px;margin-top:4px">見送りの理由：${sk||"—"}</div>`+(s.v1_result?`<div class="mute" style="font-size:12px;margin-top:4px">参考 v1（毎分売買）：${s.v1_result.trades.toLocaleString("ja-JP")}回で ${yen(s.v1_result.equity)}（手数料 ${yen(s.v1_result.fees)}）</div>`:"");}
   $("pairs").innerHTML=Object.entries(s.by_pair||{}).map(([p,v])=>`<tr><td>${NAME[p]||p}</td><td class="num">${v.trades}</td><td class="num">${v.trades?(v.hits/v.trades*100).toFixed(1)+"%":"—"}</td><td class="num ${cl(v.pnl)}">${sy(v.pnl)}</td><td class="num hide-sm">${yen(v.fees)}</td><td class="num hide-sm">${v.long}/${v.short}</td></tr>`).join("");
   const tr=(s.trades||[]).slice().reverse();
-  $("tr").innerHTML=tr.map(t=>`<tr class="${t.ts>lastTs&&lastTs?"new":""}"><td class="num">${tm(t.ts)}</td><td>${NAME[t.pair]||t.pair}</td><td><span class="tag ${t.side.includes("空売り")?"short":"long"}">${t.side.includes("空売り")?"空売り":"買い"}</span> ${t.hit?"⭕":"❌"}</td><td class="num hide-sm">${px(t.open)}→${px(t.close)}</td><td class="num ${cl(t.pnl)}">${sy(t.pnl)}</td><td class="hide-sm mute">${t.reason}</td></tr>`).join("");
+  $("tr").innerHTML=tr.map(t=>`<tr class="${t.ts>lastTs&&lastTs?"new":""}"><td class="num">${tm(t.ts)}</td><td>${NAME[t.pair]||t.pair}</td><td><span class="tag ${t.side.includes("空売り")?"short":"long"}">${t.side.includes("空売り")?"空売り":"買い"}</span> ${t.hit?"⭕":"❌"}</td><td class="num hide-sm">${px(t.open)}→${px(t.close)}</td><td class="num ${cl(t.pnl)}">${sy(t.pnl)}</td><td class="hide-sm mute">${t.exit||t.reason}</td></tr>`).join("");
   if(tr.length)lastTs=tr[0].ts;
 }
 load(); setInterval(()=>{if(!document.hidden)load();},30000);
