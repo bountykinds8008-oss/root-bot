@@ -1,0 +1,528 @@
+{
+ "generated_at": 1796370895005,
+ "days": 14,
+ "from": 1795219200000,
+ "to": 1796370600000,
+ "cut": 1796025180000,
+ "spreads": {
+  "btc_jpy": 0.0009296598153961224,
+  "xrp_jpy": 7.497741305467541e-06,
+  "sol_jpy": 0.0005381082710951684,
+  "eth_jpy": 7.251660831765498e-05,
+  "bnb_jpy": 0.002052245725518316
+ },
+ "v1": {
+  "all": {
+   "ret": -1.0,
+   "trades": 95934
+  },
+  "train": {
+   "ret": -1.0,
+   "trades": 67145
+  },
+  "test": {
+   "ret": -1.0,
+   "trades": 28769
+  }
+ },
+ "best": {
+  "rules": {
+   "mode": "mom",
+   "fast": 3,
+   "slow": 15,
+   "k": 4.0,
+   "tp": 0.01,
+   "sl": 0.01,
+   "hold": 120,
+   "sides": "both",
+   "max_spread": 0.003
+  },
+  "train": {
+   "ret": 0.00294,
+   "trades": 62,
+   "win_rate": 0.516,
+   "worst_pair_dd": -0.0605
+  },
+  "test": {
+   "ret": -0.03931,
+   "trades": 46,
+   "win_rate": 0.326,
+   "worst_pair_dd": -0.1088
+  },
+  "test_2x_spread": {
+   "ret": -0.0384,
+   "trades": 30,
+   "win_rate": 0.233,
+   "worst_pair_dd": -0.1044
+  }
+ },
+ "top": [
+  {
+   "rules": {
+    "mode": "mom",
+    "fast": 3,
+    "slow": 15,
+    "k": 4.0,
+    "tp": 0.01,
+    "sl": 0.01,
+    "hold": 120,
+    "sides": "both",
+    "max_spread": 0.003
+   },
+   "train": {
+    "ret": 0.00294,
+    "trades": 62,
+    "win_rate": 0.516,
+    "worst_pair_dd": -0.0605
+   },
+   "test": {
+    "ret": -0.03931,
+    "trades": 46,
+    "win_rate": 0.326,
+    "worst_pair_dd": -0.1088
+   },
+   "test_2x_spread": {
+    "ret": -0.0384,
+    "trades": 30,
+    "win_rate": 0.233,
+    "worst_pair_dd": -0.1044
+   }
+  },
+  {
+   "rules": {
+    "mode": "mom",
+    "fast": 3,
+    "slow": 15,
+    "k": 4.0,
+    "tp": 0.003,
+    "sl": 0.01,
+    "hold": 120,
+    "sides": "both",
+    "max_spread": 0.003
+   },
+   "train": {
+    "ret": -0.00175,
+    "trades": 68,
+    "win_rate": 0.647,
+    "worst_pair_dd": -0.0515
+   },
+   "test": {
+    "ret": -0.02868,
+    "trades": 54,
+    "win_rate": 0.537,
+    "worst_pair_dd": -0.067
+   },
+   "test_2x_spread": {
+    "ret": -0.03468,
+    "trades": 35,
+    "win_rate": 0.4,
+    "worst_pair_dd": -0.0617
+   }
+  },
+  {
+   "rules": {
+    "mode": "mom",
+    "fast": 3,
+    "slow": 15,
+    "k": 4.0,
+    "tp": 0.006,
+    "sl": 0.01,
+    "hold": 120,
+    "sides": "both",
+    "max_spread": 0.003
+   },
+   "train": {
+    "ret": -0.00263,
+    "trades": 66,
+    "win_rate": 0.576,
+    "worst_pair_dd": -0.0586
+   },
+   "test": {
+    "ret": -0.03738,
+    "trades": 50,
+    "win_rate": 0.42,
+    "worst_pair_dd": -0.0863
+   },
+   "test_2x_spread": {
+    "ret": -0.03898,
+    "trades": 33,
+    "win_rate": 0.303,
+    "worst_pair_dd": -0.0818
+   }
+  },
+  {
+   "rules": {
+    "mode": "mom",
+    "fast": 3,
+    "slow": 15,
+    "k": 3.0,
+    "tp": 0.006,
+    "sl": 0.01,
+    "hold": 120,
+    "sides": "long",
+    "max_spread": 0.003
+   },
+   "train": {
+    "ret": -0.00369,
+    "trades": 84,
+    "win_rate": 0.524,
+    "worst_pair_dd": -0.0694
+   },
+   "test": {
+    "ret": -0.0472,
+    "trades": 64,
+    "win_rate": 0.375,
+    "worst_pair_dd": -0.0905
+   },
+   "test_2x_spread": {
+    "ret": -0.04564,
+    "trades": 47,
+    "win_rate": 0.319,
+    "worst_pair_dd": -0.0888
+   }
+  },
+  {
+   "rules": {
+    "mode": "mom",
+    "fast": 3,
+    "slow": 60,
+    "k": 4.0,
+    "tp": 0.003,
+    "sl": 0.01,
+    "hold": 120,
+    "sides": "both",
+    "max_spread": 0.003
+   },
+   "train": {
+    "ret": -0.00389,
+    "trades": 63,
+    "win_rate": 0.635,
+    "worst_pair_dd": -0.055
+   },
+   "test": {
+    "ret": -0.02826,
+    "trades": 47,
+    "win_rate": 0.511,
+    "worst_pair_dd": -0.0591
+   },
+   "test_2x_spread": {
+    "ret": -0.02784,
+    "trades": 29,
+    "win_rate": 0.414,
+    "worst_pair_dd": -0.0536
+   }
+  },
+  {
+   "rules": {
+    "mode": "mom",
+    "fast": 3,
+    "slow": 60,
+    "k": 4.0,
+    "tp": 0.01,
+    "sl": 0.01,
+    "hold": 120,
+    "sides": "both",
+    "max_spread": 0.003
+   },
+   "train": {
+    "ret": -0.00445,
+    "trades": 57,
+    "win_rate": 0.491,
+    "worst_pair_dd": -0.0605
+   },
+   "test": {
+    "ret": -0.0265,
+    "trades": 40,
+    "win_rate": 0.375,
+    "worst_pair_dd": -0.09
+   },
+   "test_2x_spread": {
+    "ret": -0.02811,
+    "trades": 25,
+    "win_rate": 0.28,
+    "worst_pair_dd": -0.0856
+   }
+  },
+  {
+   "rules": {
+    "mode": "mom",
+    "fast": 3,
+    "slow": 60,
+    "k": 4.0,
+    "tp": 0.01,
+    "sl": 0.01,
+    "hold": 20,
+    "sides": "long",
+    "max_spread": 0.003
+   },
+   "train": {
+    "ret": -0.00537,
+    "trades": 38,
+    "win_rate": 0.395,
+    "worst_pair_dd": -0.0367
+   },
+   "test": {
+    "ret": -0.01057,
+    "trades": 23,
+    "win_rate": 0.304,
+    "worst_pair_dd": -0.0362
+   },
+   "test_2x_spread": {
+    "ret": -0.00091,
+    "trades": 12,
+    "win_rate": 0.417,
+    "worst_pair_dd": -0.0139
+   }
+  },
+  {
+   "rules": {
+    "mode": "mom",
+    "fast": 3,
+    "slow": 15,
+    "k": 4.0,
+    "tp": 0.003,
+    "sl": 0.01,
+    "hold": 120,
+    "sides": "long",
+    "max_spread": 0.003
+   },
+   "train": {
+    "ret": -0.00599,
+    "trades": 43,
+    "win_rate": 0.628,
+    "worst_pair_dd": -0.0426
+   },
+   "test": {
+    "ret": -0.00909,
+    "trades": 35,
+    "win_rate": 0.6,
+    "worst_pair_dd": -0.0443
+   },
+   "test_2x_spread": {
+    "ret": -0.01702,
+    "trades": 22,
+    "win_rate": 0.455,
+    "worst_pair_dd": -0.0444
+   }
+  },
+  {
+   "rules": {
+    "mode": "mom",
+    "fast": 3,
+    "slow": 60,
+    "k": 4.0,
+    "tp": 0.003,
+    "sl": 0.01,
+    "hold": 120,
+    "sides": "long",
+    "max_spread": 0.003
+   },
+   "train": {
+    "ret": -0.00625,
+    "trades": 40,
+    "win_rate": 0.625,
+    "worst_pair_dd": -0.0426
+   },
+   "test": {
+    "ret": -0.00779,
+    "trades": 29,
+    "win_rate": 0.586,
+    "worst_pair_dd": -0.0279
+   },
+   "test_2x_spread": {
+    "ret": -0.01004,
+    "trades": 16,
+    "win_rate": 0.5,
+    "worst_pair_dd": -0.0243
+   }
+  },
+  {
+   "rules": {
+    "mode": "mom",
+    "fast": 3,
+    "slow": 15,
+    "k": 4.0,
+    "tp": 0.01,
+    "sl": 0.01,
+    "hold": 20,
+    "sides": "long",
+    "max_spread": 0.003
+   },
+   "train": {
+    "ret": -0.00635,
+    "trades": 41,
+    "win_rate": 0.415,
+    "worst_pair_dd": -0.0367
+   },
+   "test": {
+    "ret": -0.0134,
+    "trades": 29,
+    "win_rate": 0.31,
+    "worst_pair_dd": -0.0299
+   },
+   "test_2x_spread": {
+    "ret": -0.00775,
+    "trades": 18,
+    "win_rate": 0.333,
+    "worst_pair_dd": -0.0263
+   }
+  },
+  {
+   "rules": {
+    "mode": "mom",
+    "fast": 3,
+    "slow": 15,
+    "k": 4.0,
+    "tp": 0.01,
+    "sl": 0.01,
+    "hold": 60,
+    "sides": "both",
+    "max_spread": 0.003
+   },
+   "train": {
+    "ret": -0.00685,
+    "trades": 63,
+    "win_rate": 0.381,
+    "worst_pair_dd": -0.0555
+   },
+   "test": {
+    "ret": -0.04405,
+    "trades": 46,
+    "win_rate": 0.283,
+    "worst_pair_dd": -0.092
+   },
+   "test_2x_spread": {
+    "ret": -0.03815,
+    "trades": 30,
+    "win_rate": 0.2,
+    "worst_pair_dd": -0.0875
+   }
+  },
+  {
+   "rules": {
+    "mode": "mom",
+    "fast": 3,
+    "slow": 60,
+    "k": 4.0,
+    "tp": 0.006,
+    "sl": 0.01,
+    "hold": 120,
+    "sides": "both",
+    "max_spread": 0.003
+   },
+   "train": {
+    "ret": -0.00702,
+    "trades": 61,
+    "win_rate": 0.557,
+    "worst_pair_dd": -0.0586
+   },
+   "test": {
+    "ret": -0.03254,
+    "trades": 43,
+    "win_rate": 0.419,
+    "worst_pair_dd": -0.067
+   },
+   "test_2x_spread": {
+    "ret": -0.03,
+    "trades": 27,
+    "win_rate": 0.333,
+    "worst_pair_dd": -0.0625
+   }
+  },
+  {
+   "rules": {
+    "mode": "mom",
+    "fast": 3,
+    "slow": 15,
+    "k": 4.0,
+    "tp": 0.003,
+    "sl": 0.01,
+    "hold": 60,
+    "sides": "long",
+    "max_spread": 0.003
+   },
+   "train": {
+    "ret": -0.00752,
+    "trades": 43,
+    "win_rate": 0.581,
+    "worst_pair_dd": -0.04
+   },
+   "test": {
+    "ret": -0.00909,
+    "trades": 35,
+    "win_rate": 0.6,
+    "worst_pair_dd": -0.0443
+   },
+   "test_2x_spread": {
+    "ret": -0.01702,
+    "trades": 22,
+    "win_rate": 0.455,
+    "worst_pair_dd": -0.0444
+   }
+  },
+  {
+   "rules": {
+    "mode": "mom",
+    "fast": 3,
+    "slow": 60,
+    "k": 4.0,
+    "tp": 0.003,
+    "sl": 0.01,
+    "hold": 60,
+    "sides": "long",
+    "max_spread": 0.003
+   },
+   "train": {
+    "ret": -0.00778,
+    "trades": 40,
+    "win_rate": 0.575,
+    "worst_pair_dd": -0.04
+   },
+   "test": {
+    "ret": -0.00779,
+    "trades": 29,
+    "win_rate": 0.586,
+    "worst_pair_dd": -0.0279
+   },
+   "test_2x_spread": {
+    "ret": -0.01004,
+    "trades": 16,
+    "win_rate": 0.5,
+    "worst_pair_dd": -0.0243
+   }
+  },
+  {
+   "rules": {
+    "mode": "mom",
+    "fast": 3,
+    "slow": 60,
+    "k": 3.0,
+    "tp": 0.006,
+    "sl": 0.01,
+    "hold": 120,
+    "sides": "long",
+    "max_spread": 0.003
+   },
+   "train": {
+    "ret": -0.00818,
+    "trades": 76,
+    "win_rate": 0.5,
+    "worst_pair_dd": -0.0648
+   },
+   "test": {
+    "ret": -0.03708,
+    "trades": 51,
+    "win_rate": 0.392,
+    "worst_pair_dd": -0.0748
+   },
+   "test_2x_spread": {
+    "ret": -0.02066,
+    "trades": 35,
+    "win_rate": 0.429,
+    "worst_pair_dd": -0.0442
+   }
+  }
+ ],
+ "combos": 3456,
+ "note": "前半70%で選び、後半30%で確認。1分足の終値を中値とみなす。仮想の検証で、将来の利益の保証ではない"
+}
