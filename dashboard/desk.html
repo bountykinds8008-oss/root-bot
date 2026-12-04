@@ -535,6 +535,8 @@ function scalpToMain(b,s){
     monthly:{[mk]:{start:st,end:s.equity}},equity_history:eh,runs:s.runs||eh.map(r=>r[0]),log:[],last_reject:{}});
 }
 async function loadStatus(){
+  // 本番の状態は GitHub から直接読む（画面の再公開が止まっていても最新が出る）。読めなければ画面と一緒に置いた写しを使う
+  if(!DEMO){try{const r=await fetch(RAW+"main/data/status.json?t="+Date.now(),{cache:"no-store"});if(r.ok){applyStatus(await withScalp(await r.json()));return;}}catch(e){}}
   if(!DEMO){try{const r=await fetch("/data/status.json",{cache:"no-store"});if(r.ok){applyStatus(await withScalp(await r.json()));return;}}catch(e){}}
   if(DEMO)return demoStatus();
   const pass=store.get("rb_pass"); if(!pass){$("login").classList.add("show");return;}

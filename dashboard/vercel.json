@@ -24,5 +24,11 @@
       ]
     }
   ],
-  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- ./"
+  "ignoreCommand": "[ \"$VERCEL_GIT_COMMIT_REF\" != \"main\" ] || git diff --quiet HEAD^ HEAD -- ./",
+  "git": {
+    "deploymentEnabled": {
+      "scalp-data": false,
+      "main": true
+    }
+  }
 }
