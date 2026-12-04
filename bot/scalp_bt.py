@@ -17,11 +17,14 @@ from . import bitbank, scalp
 from .lab import PAIRS
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "data" / "scalp_bt.json"
+OUT = ROOT / "data" / "scalp_bt.json"   # --grid fine のときは scalp_bt_fine.json
 
 GRID = {"mode": ["mom", "rev"], "fast": [3, 5, 10], "slow": [15, 60], "k": [1.5, 2.0, 3.0, 4.0],
         "tp": [0.0015, 0.003, 0.006, 0.01], "sl": [0.003, 0.006, 0.01], "hold": [20, 60, 120],
         "sides": ["both", "long"]}
+# 1回目の検証で「より慎重な端（k=4・損切り1%・120分）」が上位だったので、その先を確かめる細かい表
+GRID_FINE = {"mode": ["mom"], "fast": [3, 5], "slow": [15, 60], "k": [4.0, 6.0, 8.0],
+             "tp": [0.003, 0.006, 0.01], "sl": [0.01, 0.015, 0.02], "hold": [120, 240], "sides": ["both", "long"]}
 
 
 def spreads():
@@ -98,7 +101,9 @@ def run_set(data, sp, R, t_from=0, t_to=None):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--days", type=int, default=14)
+    ap.add_argument("--grid", default="wide", choices=["wide", "fine"])
     a = ap.parse_args()
+    grid = GRID_FINE if a.grid == "fine" else GRID
     data = {}
     for p in PAIRS:
         rows = bitbank.candles(p, "1min", days=a.days)
@@ -113,9 +118,9 @@ def main():
         v1[name] = {"ret": round(sum(r[0] for r in res) / len(res) - 1, 5), "trades": sum(r[1] for r in res)}
 
     rows = []
-    keys = list(GRID)
+    keys = list(grid)
     base = dict(scalp.RULES)
-    for vals in itertools.product(*GRID.values()):
+    for vals in itertools.product(*grid.values()):
         R = {**base, **dict(zip(keys, vals))}
         tr = run_set(data, sp, R, 0, cut)
         rows.append({"rules": R, "train": tr})
@@ -125,10 +130,10 @@ def main():
         r["test"] = run_set(data, sp, r["rules"], cut, None)
         r["test_2x_spread"] = run_set(data, {p: s * 2 for p, s in sp.items()}, r["rules"], cut, None)
     best = ok[0] if ok else None
-    out = {"generated_at": int(time.time() * 1000), "days": a.days, "from": t0, "to": t1, "cut": cut,
+    out = {"generated_at": int(time.time() * 1000), "days": a.days, "grid": a.grid, "from": t0, "to": t1, "cut": cut,
            "spreads": sp, "v1": v1, "best": best, "top": ok[:15], "combos": len(rows),
            "note": "前半70%で選び、後半30%で確認。1分足の終値を中値とみなす。仮想の検証で、将来の利益の保証ではない"}
-    OUT.write_text(json.dumps(out, ensure_ascii=False, indent=1))
+    (OUT.with_name("scalp_bt_fine.json") if a.grid == "fine" else OUT).write_text(json.dumps(out, ensure_ascii=False, indent=1))
     print(json.dumps({"spreads": sp, "v1": v1, "best": best}, ensure_ascii=False, indent=1))
     for r in ok[:15]:
         print(json.dumps({k: r["rules"][k] for k in keys}), r["train"], r.get("test"), r.get("test_2x_spread"))

@@ -6,6 +6,9 @@ on:
       days:
         description: "何日分の1分足で検証するか"
         default: "14"
+      grid:
+        description: "wide＝広く探す / fine＝慎重な側を細かく"
+        default: "wide"
 
 permissions:
   contents: write
@@ -22,11 +25,11 @@ jobs:
       - name: テスト
         run: python -m unittest discover -s tests -t . -q
       - name: 検証を実行
-        run: python -m bot.scalp_bt --days ${{ inputs.days || '14' }}
+        run: python -m bot.scalp_bt --days ${{ inputs.days || '14' }} --grid ${{ inputs.grid || 'wide' }}
       - name: 結果を保存
         run: |
           git config user.name "root-bot"
           git config user.email "root-bot@users.noreply.github.com"
-          git add data/scalp_bt.json
+          git add data/scalp_bt*.json
           git diff --cached --quiet || git commit -m "scalp backtest result" -q
           for i in 1 2 3 4 5; do git pull --rebase -q && git push -q && break; sleep $((i*5)); done
