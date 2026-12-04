@@ -235,6 +235,10 @@ addEventListener("unhandledrejection",function(e){bar("⚠ エラー："+String(
   .tag.late{outline:1px dashed var(--gold);outline-offset:1px}
   .lt{color:var(--gold);font-size:9px;border:1px solid rgba(255,198,92,.5);border-radius:3px;padding:0 3px;margin-left:3px}
   /* 成績パネルのタブ */
+  .lsw{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:2px 0 4px}
+  .lsw button{font:inherit;font-size:12px;font-weight:700;padding:7px 4px;border-radius:8px;border:1px solid rgba(255,198,92,.35);background:rgba(255,198,92,.06);color:var(--mute);cursor:pointer}
+  .lsw button.on{color:#07040d;background:var(--gold);border-color:var(--gold)}
+  .lnote{font-size:10.5px;color:var(--mute);margin:0 2px 6px}
   .mtabs{display:flex;gap:4px} .mtabs button{font:inherit;font-size:10px;letter-spacing:.08em;background:none;border:1px solid rgba(139,92,255,.35);
     color:var(--mute);border-radius:5px;padding:1px 8px;cursor:pointer} .mtabs button.on{color:#1a0716;background:var(--edge);border-color:var(--edge);font-weight:700}
   .pane.month>h3{justify-content:flex-start}
@@ -404,7 +408,7 @@ addEventListener("unhandledrejection",function(e){bar("⚠ エラー："+String(
     <div class="mstrip" id="vfM"></div>
     <div class="note"><span id="vfN">—</span><span>★＝月+5%達成</span></div></div></div>
   <div class="pane month"><h3><span class="mtabs"><button data-mt="stats" class="on">成績</button><button data-mt="today">今日</button><button data-mt="ready">本番準備</button><button data-mt="news">ニュース</button></span></h3>
-    <div class="list" style="mask-image:none" id="mt_stats"><div class="mg" id="mg"></div><div class="kpi" id="kpi"></div><div class="fun" id="fun"></div><div id="mon"></div></div>
+    <div class="list" style="mask-image:none" id="mt_stats"><div class="lsw" id="lsw"><button data-v="scalp">⚡1分トレード</button><button data-v="lab">🧪練習モード</button><button data-v="main">本番</button></div><div class="lnote" id="lnote"></div><div class="mg" id="mg"></div><div class="kpi" id="kpi"></div><div class="fun" id="fun"></div><div id="mon"></div></div>
     <div class="list" style="mask-image:none;overflow:auto" id="mt_today" hidden><div id="today"></div></div>
     <div class="list" style="mask-image:none;overflow:auto" id="mt_ready" hidden><div id="ready"></div></div>
     <div class="list" style="mask-image:none;overflow:auto" id="mt_news" hidden><div class="nf" id="nf"></div><div id="nlist"></div></div></div>
@@ -490,7 +494,12 @@ async function loadAllCandles(){ if(DEMO)return; for(const p of PAIRS){try{const
   if(d.ohlc){S.ohlc[p]=d.ohlc;S.hist[p]=d.ohlc.map(r=>[r[0],r[4]]);}}catch(e){}}}
 // 表示する帳簿：既定は「1分トレード」（仮想売買）。左上の表示をタップで 1分トレード → 練習モード → 本番 の順に切り替え
 const VIEWS=["scalp","lab","main"];
+// 以前「本番」に切り替えたままの人も、売買が動いている 1分トレードから見えるように一度だけ戻す
+if(store.get("rb_view_v")!=="2"){store.set("rb_view","scalp");store.set("rb_view_v","2");}
 const VIEW=()=>{const v=store.get("rb_view");return VIEWS.includes(v)?v:"scalp";};
+const LNOTE={scalp:"毎分チェックして、手数料に勝てる動きのときだけ売買（仮想）",lab:"作戦ラボの上位3作戦で4時間足ごとに売買（仮想）",main:"本番ボット（いまは仮想売買）。条件がそろうまで待つので売買は少なめ"};
+function setView(v){store.set("rb_view",v);S.status=null;loadStatus();}
+document.querySelectorAll("#lsw button").forEach(b=>b.onclick=()=>setView(b.dataset.v));
 const RAW="https://raw.githubusercontent.com/bountykinds8008-oss/root-bot/";
 async function withScalp(base){
   const v=VIEW(); if(v==="main")return base;
@@ -532,7 +541,7 @@ async function loadStatus(){
   try{const r=await fetch("/api/status",{headers:{"x-dash-pass":pass},cache:"no-store"});
     if(r.status===401){$("login").classList.add("show");return;} if(r.ok)applyStatus(await withScalp(await r.json()));}catch(e){}
 }
-$("mode").style.cursor="pointer";$("mode").onclick=()=>{store.set("rb_view",VIEWS[(VIEWS.indexOf(VIEW())+1)%VIEWS.length]);S.status=null;loadStatus();};
+$("mode").style.cursor="pointer";$("mode").onclick=()=>setView(VIEWS[(VIEWS.indexOf(VIEW())+1)%VIEWS.length]);
 $("lf").onsubmit=e=>{e.preventDefault();store.set("rb_pass",$("pw").value);$("login").classList.remove("show");loadStatus();};
 
 function applyTickers(t){
@@ -545,6 +554,7 @@ function applyTickers(t){
 
 function applyStatus(d){
   const first=!S.status; S.status=d;
+  const cv=d.view||"main"; document.querySelectorAll("#lsw button").forEach(b=>b.classList.toggle("on",b.dataset.v===cv)); $("lnote").textContent=LNOTE[cv]||"";
   $("mode").textContent=d.view==="scalp"?"⚡1分トレード ⇄":d.view==="lab"?"🧪練習モード ⇄":d.mode==="live"?"LIVE TRADING":"PAPER ⇄";
   const m=d.month_return,t=d.equity/d.total_start_equity-1;
   $("tEqS").textContent="通算 "+pct(t); $("tEqS").className="s num "+cls(t);
