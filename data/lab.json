@@ -1,15 +1,15 @@
 {
- "generated": "2026-12-03T07:59:08+09:00",
+ "generated": "2026-12-06T09:19:23+09:00",
  "split": "2025-01-01",
  "sources": {
   "bitbank_4h": {
-   "btc_jpy": 15168,
-   "xrp_jpy": 15168,
-   "sol_jpy": 4452,
-   "eth_jpy": 14304,
-   "bnb_jpy": 6822
+   "btc_jpy": 15187,
+   "xrp_jpy": 15187,
+   "sol_jpy": 4471,
+   "eth_jpy": 14323,
+   "bnb_jpy": 6841
   },
-  "fear_greed_days": 3223
+  "fear_greed_days": 3227
  },
  "n_strategies": 684,
  "n_active": 262,
@@ -27,16 +27,16 @@
    "neg_months": 17
   },
   "recent": {
-   "total": -0.4405,
-   "cagr": -0.2609,
-   "mdd": -0.6258,
-   "calmar": -0.417,
+   "total": -0.5685,
+   "cagr": -0.3531,
+   "mdd": -0.6999,
+   "calmar": -0.504,
    "trades": 0,
    "per_week": 0.0,
    "win_rate": null,
    "hit5": 7,
    "months": 24,
-   "neg_months": 10
+   "neg_months": 11
   }
  },
  "champions": [
@@ -64,9 +64,9 @@
    },
    "recent": {
     "total": 0.2965,
-    "cagr": 0.1447,
+    "cagr": 0.144,
     "mdd": -0.144,
-    "calmar": 1.005,
+    "calmar": 1.0,
     "trades": 111,
     "per_week": 1.11,
     "win_rate": 0.396,
@@ -79,7 +79,7 @@
     "2023-24": 0.36,
     "2025-": 0.2965
    },
-   "score": 1.005
+   "score": 1.0
   },
   {
    "id": "fammom-fltbtcgreed-k2.5-n30-th0.05",
@@ -105,9 +105,9 @@
    },
    "recent": {
     "total": 0.1748,
-    "cagr": 0.0875,
+    "cagr": 0.0871,
     "mdd": -0.1621,
-    "calmar": 0.54,
+    "calmar": 0.537,
     "trades": 145,
     "per_week": 1.45,
     "win_rate": 0.421,
@@ -120,7 +120,7 @@
     "2023-24": 0.2089,
     "2025-": 0.1748
    },
-   "score": 0.54
+   "score": 0.537
   },
   {
    "id": "fambrk-fltgreed-kNone-m6-n24",
@@ -146,9 +146,9 @@
    },
    "recent": {
     "total": 0.2423,
-    "cagr": 0.1196,
+    "cagr": 0.119,
     "mdd": -0.1347,
-    "calmar": 0.887,
+    "calmar": 0.883,
     "trades": 103,
     "per_week": 1.03,
     "win_rate": 0.35,
@@ -161,14 +161,14 @@
     "2023-24": 0.3579,
     "2025-": 0.2423
    },
-   "score": 0.887
+   "score": 0.883
   }
  ],
  "top": [
   {
    "id": "fambrk-fltnone-k2.5-m6-n120",
    "label": "高値ブレイク（120本高値/6本安値）・損切り2.5×ATR",
-   "score": 1.005,
+   "score": 1.0,
    "periods": {
     "2021-22": 0.3292,
     "2023-24": 0.36,
@@ -188,9 +188,9 @@
    },
    "recent": {
     "total": 0.2965,
-    "cagr": 0.1447,
+    "cagr": 0.144,
     "mdd": -0.144,
-    "calmar": 1.005,
+    "calmar": 1.0,
     "trades": 111,
     "per_week": 1.11,
     "win_rate": 0.396,
@@ -202,7 +202,7 @@
   {
    "id": "fambrk-fltgreed-kNone-m6-n24",
    "label": "高値ブレイク（24本高値/6本安値）＋心理=強気のとき",
-   "score": 0.887,
+   "score": 0.883,
    "periods": {
     "2021-22": 0.4439,
     "2023-24": 0.3579,
@@ -222,9 +222,9 @@
    },
    "recent": {
     "total": 0.2423,
-    "cagr": 0.1196,
+    "cagr": 0.119,
     "mdd": -0.1347,
-    "calmar": 0.887,
+    "calmar": 0.883,
     "trades": 103,
     "per_week": 1.03,
     "win_rate": 0.35,
@@ -256,9 +256,9 @@
    },
    "recent": {
     "total": 0.3181,
-    "cagr": 0.1546,
+    "cagr": 0.1539,
     "mdd": -0.1898,
-    "calmar": 0.815,
+    "calmar": 0.811,
     "trades": 122,
     "per_week": 1.22,
     "win_rate": 0.434,
@@ -290,9 +290,9 @@
    },
    "recent": {
     "total": 0.3301,
-    "cagr": 0.1601,
+    "cagr": 0.1593,
     "mdd": -0.1991,
-    "calmar": 0.804,
+    "calmar": 0.8,
     "trades": 118,
     "per_week": 1.18,
     "win_rate": 0.424,
@@ -324,9 +324,9 @@
    },
    "recent": {
     "total": 0.3248,
-    "cagr": 0.1577,
+    "cagr": 0.1569,
     "mdd": -0.1999,
-    "calmar": 0.789,
+    "calmar": 0.785,
     "trades": 118,
     "per_week": 1.18,
     "win_rate": 0.424,
@@ -358,9 +358,9 @@
    },
    "recent": {
     "total": 0.3248,
-    "cagr": 0.1577,
+    "cagr": 0.1569,
     "mdd": -0.1999,
-    "calmar": 0.789,
+    "calmar": 0.785,
     "trades": 118,
     "per_week": 1.18,
     "win_rate": 0.424,
@@ -372,7 +372,7 @@
   {
    "id": "fambrk-fltnone-kNone-m6-n90",
    "label": "高値ブレイク（90本高値/6本安値）",
-   "score": 0.632,
+   "score": 0.629,
    "periods": {
     "2021-22": 0.502,
     "2023-24": 0.6553,
@@ -392,9 +392,9 @@
    },
    "recent": {
     "total": 0.2384,
-    "cagr": 0.1177,
+    "cagr": 0.1172,
     "mdd": -0.1863,
-    "calmar": 0.632,
+    "calmar": 0.629,
     "trades": 122,
     "per_week": 1.22,
     "win_rate": 0.418,
@@ -406,7 +406,7 @@
   {
    "id": "fambrk-fltnone-k2.5-m6-n90",
    "label": "高値ブレイク（90本高値/6本安値）・損切り2.5×ATR",
-   "score": 0.63,
+   "score": 0.627,
    "periods": {
     "2021-22": 0.2362,
     "2023-24": 0.352,
@@ -426,9 +426,9 @@
    },
    "recent": {
     "total": 0.2262,
-    "cagr": 0.112,
+    "cagr": 0.1114,
     "mdd": -0.1778,
-    "calmar": 0.63,
+    "calmar": 0.627,
     "trades": 134,
     "per_week": 1.34,
     "win_rate": 0.41,
@@ -440,7 +440,7 @@
   {
    "id": "fambrk-fltbtc-k2.5-m12-n48",
    "label": "高値ブレイク（48本高値/12本安値）＋BTC地合い・損切り2.5×ATR",
-   "score": 0.585,
+   "score": 0.583,
    "periods": {
     "2021-22": 0.2648,
     "2023-24": 0.1939,
@@ -460,11 +460,11 @@
    },
    "recent": {
     "total": 0.2744,
-    "cagr": 0.1345,
+    "cagr": 0.1339,
     "mdd": -0.2298,
-    "calmar": 0.585,
+    "calmar": 0.583,
     "trades": 169,
-    "per_week": 1.69,
+    "per_week": 1.68,
     "win_rate": 0.396,
     "hit5": 4,
     "months": 24,
@@ -474,7 +474,7 @@
   {
    "id": "fambrk-fltbtc-k2.5-m24-n48",
    "label": "高値ブレイク（48本高値/24本安値）＋BTC地合い・損切り2.5×ATR",
-   "score": 0.567,
+   "score": 0.564,
    "periods": {
     "2021-22": 0.2404,
     "2023-24": 0.2504,
@@ -494,11 +494,11 @@
    },
    "recent": {
     "total": 0.2671,
-    "cagr": 0.1312,
+    "cagr": 0.1305,
     "mdd": -0.2315,
-    "calmar": 0.567,
+    "calmar": 0.564,
     "trades": 169,
-    "per_week": 1.69,
+    "per_week": 1.68,
     "win_rate": 0.396,
     "hit5": 4,
     "months": 24,
@@ -508,7 +508,7 @@
   {
    "id": "fambrk-fltbtc-k2.5-m40-n48",
    "label": "高値ブレイク（48本高値/40本安値）＋BTC地合い・損切り2.5×ATR",
-   "score": 0.567,
+   "score": 0.564,
    "periods": {
     "2021-22": 0.2404,
     "2023-24": 0.2504,
@@ -528,11 +528,11 @@
    },
    "recent": {
     "total": 0.2671,
-    "cagr": 0.1312,
+    "cagr": 0.1305,
     "mdd": -0.2315,
-    "calmar": 0.567,
+    "calmar": 0.564,
     "trades": 169,
-    "per_week": 1.69,
+    "per_week": 1.68,
     "win_rate": 0.396,
     "hit5": 4,
     "months": 24,
@@ -542,7 +542,7 @@
   {
    "id": "fambrk-fltnone-k2.5-m12-n90",
    "label": "高値ブレイク（90本高値/12本安値）・損切り2.5×ATR",
-   "score": 0.559,
+   "score": 0.557,
    "periods": {
     "2021-22": 0.2022,
     "2023-24": 0.3669,
@@ -562,9 +562,9 @@
    },
    "recent": {
     "total": 0.2165,
-    "cagr": 0.1074,
+    "cagr": 0.1069,
     "mdd": -0.192,
-    "calmar": 0.559,
+    "calmar": 0.557,
     "trades": 130,
     "per_week": 1.3,
     "win_rate": 0.4,
@@ -576,11 +576,11 @@
   {
    "id": "fambrk-fltnone-kNone-m6-n48",
    "label": "高値ブレイク（48本高値/6本安値）",
-   "score": 0.553,
+   "score": 0.548,
    "periods": {
     "2021-22": 0.5512,
     "2023-24": 0.4298,
-    "2025-": 0.2333
+    "2025-": 0.2322
    },
    "train": {
     "total": 1.3888,
@@ -595,13 +595,13 @@
     "neg_months": 25
    },
    "recent": {
-    "total": 0.2333,
-    "cagr": 0.1153,
+    "total": 0.2322,
+    "cagr": 0.1143,
     "mdd": -0.2087,
-    "calmar": 0.553,
-    "trades": 180,
+    "calmar": 0.548,
+    "trades": 181,
     "per_week": 1.8,
-    "win_rate": 0.406,
+    "win_rate": 0.403,
     "hit5": 4,
     "months": 24,
     "neg_months": 14
@@ -610,11 +610,11 @@
   {
    "id": "fambrk-fltnone-k4-m6-n48",
    "label": "高値ブレイク（48本高値/6本安値）・損切り4×ATR",
-   "score": 0.549,
+   "score": 0.544,
    "periods": {
     "2021-22": 0.4783,
     "2023-24": 0.2997,
-    "2025-": 0.2175
+    "2025-": 0.2164
    },
    "train": {
     "total": 1.0228,
@@ -629,13 +629,13 @@
     "neg_months": 25
    },
    "recent": {
-    "total": 0.2175,
-    "cagr": 0.1079,
+    "total": 0.2164,
+    "cagr": 0.1069,
     "mdd": -0.1963,
-    "calmar": 0.549,
-    "trades": 183,
+    "calmar": 0.544,
+    "trades": 184,
     "per_week": 1.83,
-    "win_rate": 0.399,
+    "win_rate": 0.397,
     "hit5": 3,
     "months": 24,
     "neg_months": 13
@@ -644,7 +644,7 @@
   {
    "id": "fambrk-fltnone-k2.5-m24-n90",
    "label": "高値ブレイク（90本高値/24本安値）・損切り2.5×ATR",
-   "score": 0.543,
+   "score": 0.541,
    "periods": {
     "2021-22": 0.1924,
     "2023-24": 0.4271,
@@ -664,9 +664,9 @@
    },
    "recent": {
     "total": 0.2115,
-    "cagr": 0.105,
+    "cagr": 0.1045,
     "mdd": -0.1932,
-    "calmar": 0.543,
+    "calmar": 0.541,
     "trades": 130,
     "per_week": 1.3,
     "win_rate": 0.4,
@@ -678,7 +678,7 @@
   {
    "id": "fambrk-fltnone-k2.5-m40-n90",
    "label": "高値ブレイク（90本高値/40本安値）・損切り2.5×ATR",
-   "score": 0.543,
+   "score": 0.541,
    "periods": {
     "2021-22": 0.1924,
     "2023-24": 0.4271,
@@ -698,9 +698,9 @@
    },
    "recent": {
     "total": 0.2115,
-    "cagr": 0.105,
+    "cagr": 0.1045,
     "mdd": -0.1932,
-    "calmar": 0.543,
+    "calmar": 0.541,
     "trades": 130,
     "per_week": 1.3,
     "win_rate": 0.4,
@@ -712,7 +712,7 @@
   {
    "id": "fammom-fltbtcgreed-k2.5-n30-th0.05",
    "label": "勢い（30本で+5%）＋BTC地合い＋心理=強気・損切り2.5×ATR",
-   "score": 0.54,
+   "score": 0.537,
    "periods": {
     "2021-22": 0.7431,
     "2023-24": 0.2089,
@@ -732,9 +732,9 @@
    },
    "recent": {
     "total": 0.1748,
-    "cagr": 0.0875,
+    "cagr": 0.0871,
     "mdd": -0.1621,
-    "calmar": 0.54,
+    "calmar": 0.537,
     "trades": 145,
     "per_week": 1.45,
     "win_rate": 0.421,
@@ -746,7 +746,7 @@
   {
    "id": "fambrk-fltnone-k4-m6-n90",
    "label": "高値ブレイク（90本高値/6本安値）・損切り4×ATR",
-   "score": 0.523,
+   "score": 0.52,
    "periods": {
     "2021-22": 0.4473,
     "2023-24": 0.5017,
@@ -766,9 +766,9 @@
    },
    "recent": {
     "total": 0.1977,
-    "cagr": 0.0985,
+    "cagr": 0.098,
     "mdd": -0.1883,
-    "calmar": 0.523,
+    "calmar": 0.52,
     "trades": 125,
     "per_week": 1.25,
     "win_rate": 0.408,
@@ -800,11 +800,11 @@
    },
    "recent": {
     "total": 0.2422,
-    "cagr": 0.1195,
+    "cagr": 0.119,
     "mdd": -0.2248,
-    "calmar": 0.532,
+    "calmar": 0.529,
     "trades": 177,
-    "per_week": 1.77,
+    "per_week": 1.76,
     "win_rate": 0.384,
     "hit5": 3,
     "months": 24,
@@ -814,7 +814,7 @@
   {
    "id": "fambrk-fltbtc-kNone-m6-n48",
    "label": "高値ブレイク（48本高値/6本安値）＋BTC地合い",
-   "score": 0.506,
+   "score": 0.503,
    "periods": {
     "2021-22": 0.8557,
     "2023-24": 0.3743,
@@ -834,11 +834,11 @@
    },
    "recent": {
     "total": 0.2254,
-    "cagr": 0.1116,
+    "cagr": 0.1111,
     "mdd": -0.2207,
-    "calmar": 0.506,
+    "calmar": 0.503,
     "trades": 164,
-    "per_week": 1.64,
+    "per_week": 1.63,
     "win_rate": 0.384,
     "hit5": 4,
     "months": 24,
@@ -846,7 +846,7 @@
    }
   }
  ],
- "positive_both": 102,
- "positive_all3": 102,
- "seconds": 231
+ "positive_both": 100,
+ "positive_all3": 100,
+ "seconds": 207
 }
